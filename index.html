@@ -2379,7 +2379,7 @@
         anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5cmpsdmh0emp3ZmRjanRvaGxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MDUyODMsImV4cCI6MjEwODA4MTI4M30.sfBj2wb39KJc3uO2SNXGWiPd5OSHnmcMJd4hy6IvIFA"
       };
 
-      let supabase = null;
+      let supabaseClient = null;
       let supabaseConectado = false;
 
       function setSupabaseBadge(estado, texto) {
@@ -2409,7 +2409,7 @@
       function inicializarSupabase() {
         try {
           if (window.supabase && typeof window.supabase.createClient === 'function') {
-            supabase = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+            supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
             supabaseConectado = true;
             setSupabaseBadge('online', 'En Línea');
             console.log("☁️ Supabase Cloud conectado exitosamente a:", SUPABASE_CONFIG.url);
@@ -2429,19 +2429,19 @@
 
       // Sincronizar fecha desde Supabase
       async function cargarDatosFechaSupabase(fechaISO) {
-        if (!supabase || !supabaseConectado || !fechaISO) return;
+        if (!supabaseClient || !supabaseConectado || !fechaISO) return;
         try {
           setSupabaseBadge('syncing', 'Sincronizando...');
           
           // Traer cobros/movimientos del día
-          const { data: movs, error: errMovs } = await supabase
+          const { data: movs, error: errMovs } = await supabaseClient
             .from('movimientos')
             .select('*')
             .eq('fecha', fechaISO)
             .order('created_at', { ascending: false });
 
           // Traer gastos menores del día
-          const { data: gastos, error: errGastos } = await supabase
+          const { data: gastos, error: errGastos } = await supabaseClient
             .from('gastos')
             .select('*')
             .eq('fecha', fechaISO)
@@ -2449,7 +2449,7 @@
 
           // Traer estado de cierre de caja
           const opId = state.operadorActivo?.id || 'op-1';
-          const { data: cierres, error: errCierres } = await supabase
+          const { data: cierres, error: errCierres } = await supabaseClient
             .from('cierres_caja')
             .select('*')
             .eq('fecha', fechaISO)
@@ -2518,11 +2518,11 @@
 
       // Insertar nuevo cobro en Supabase
       async function syncInsertarMovimientoSupabase(op) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
           setSupabaseBadge('syncing', 'Guardando...');
           const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-          const { error } = await supabase.from('movimientos').insert([{
+          const { error } = await supabaseClient.from('movimientos').insert([{
             id: op.id,
             fecha: fechaActual,
             hora: op.hora,
@@ -2546,10 +2546,10 @@
 
       // Modificar cobro en Supabase
       async function syncActualizarMovimientoSupabase(item) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
           setSupabaseBadge('syncing', 'Actualizando...');
-          const { error } = await supabase.from('movimientos').update({
+          const { error } = await supabaseClient.from('movimientos').update({
             hora: item.hora,
             cliente: item.cliente,
             doc: item.doc,
@@ -2566,10 +2566,10 @@
 
       // Eliminar cobro en Supabase
       async function syncEliminarMovimientoSupabase(id) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
           setSupabaseBadge('syncing', 'Eliminando...');
-          await supabase.from('movimientos').delete().eq('id', id);
+          await supabaseClient.from('movimientos').delete().eq('id', id);
           setSupabaseBadge('online', 'Sincronizado');
         } catch (e) {
           console.error("Error al eliminar cobro en Supabase:", e);
@@ -2578,11 +2578,11 @@
 
       // Insertar gasto menor en Supabase
       async function syncInsertarGastoSupabase(gasto) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
           setSupabaseBadge('syncing', 'Guardando...');
           const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-          const { error } = await supabase.from('gastos').insert([{
+          const { error } = await supabaseClient.from('gastos').insert([{
             id: gasto.id,
             fecha: fechaActual,
             hora: gasto.hora,
@@ -2603,15 +2603,15 @@
 
       // Eliminar gasto menor en Supabase
       async function syncEliminarGastoSupabase(id) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
-          await supabase.from('gastos').delete().eq('id', id);
+          await supabaseClient.from('gastos').delete().eq('id', id);
         } catch (e) {}
       }
 
       // Guardar Cierre de Caja en Supabase
       async function syncGuardarCierreSupabase(cerrado = false) {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
           setSupabaseBadge('syncing', 'Archivando...');
           const fechaActual = state.fechaSeleccionada || getFechaISO(0);
@@ -2636,7 +2636,7 @@
           const contado = inputContado && inputContado.value !== '' ? parseFloat(inputContado.value) : esperado;
           const diff = contado - esperado;
 
-          const { error } = await supabase.from('cierres_caja').upsert({
+          const { error } = await supabaseClient.from('cierres_caja').upsert({
             fecha: fechaActual,
             operador_id: op.id,
             operador_nombre: op.nombre,
@@ -2658,9 +2658,9 @@
 
       // Cargar Clientes desde Supabase
       async function cargarClientesDesdeSupabase() {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
-          const { data, error } = await supabase.from('clientes').select('*');
+          const { data, error } = await supabaseClient.from('clientes').select('*');
           if (!error && data && data.length > 0) {
             data.forEach(c => {
               const key = c.doc || c.nombre;
@@ -2679,10 +2679,10 @@
 
       // Guardar Cliente nuevo en Supabase
       async function syncInsertarClienteSupabase(cliente) {
-        if (!supabase || !supabaseConectado || !cliente) return;
+        if (!supabaseClient || !supabaseConectado || !cliente) return;
         try {
           if (cliente.doc && cliente.doc !== 'Sin Documento') {
-            await supabase.from('clientes').upsert({
+            await supabaseClient.from('clientes').upsert({
               doc: cliente.doc,
               nombre: cliente.nombre,
               tipo: cliente.tipo || 'Persona Natural',
@@ -2690,7 +2690,7 @@
               telefono: cliente.telefono || ''
             }, { onConflict: 'doc' });
           } else {
-            await supabase.from('clientes').insert([{
+            await supabaseClient.from('clientes').insert([{
               nombre: cliente.nombre,
               tipo: cliente.tipo || 'Cliente por Nombre',
               email: cliente.email || '',
@@ -2704,9 +2704,9 @@
 
       // Supabase Realtime Channel
       function iniciarSupabaseRealtime() {
-        if (!supabase || !supabaseConectado) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
-          supabase
+          supabaseClient
             .channel('sira_live_sync')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, (payload) => {
               console.log("⚡ Cambio en tiempo real detectado en movimientos:", payload);
@@ -5272,8 +5272,7 @@
           state.datosPorFecha = JSON.parse(JSON.stringify(state.datosPorOperador[nuevoOpId].datosPorFecha));
           state.fondoInicial = state.datosPorOperador[nuevoOpId].fondoInicial ?? (nuevoOpId === 'op-2' ? 200.00 : 150.00);
         } else {
-          // Si por alguna razón no existiera, inicializar con sus datos maestros
-          const fallback = nuevoOpId === 'op-2' ? datosLuz : datosAlexander;
+          const fallback = (typeof datosLuz !== 'undefined' && nuevoOpId === 'op-2') ? datosLuz : ((typeof datosAlexander !== 'undefined') ? datosAlexander : {});
           state.datosPorOperador[nuevoOpId] = {
             fondoInicial: nuevoOpId === 'op-2' ? 200.00 : 150.00,
             datosPorFecha: JSON.parse(JSON.stringify(fallback))
