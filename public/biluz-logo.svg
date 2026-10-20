@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200" fill="none">
+  <!-- BILUZ INFINITE SERVICES Official Monogram Logo (BZ Circuit) -->
+  <g fill="#36a1e8" stroke="#36a1e8">
+    <!-- Terminal Circuit Nodes (Filled circles) -->
+    <circle cx="76" cy="72" r="58" stroke="none" />
+    <circle cx="174" cy="596" r="62" stroke="none" />
+    <circle cx="932" cy="580" r="58" stroke="none" />
+
+    <!-- 1. Upper B-Curve with Horizontal Extension -->
+    <path 
+      d="M 76,72 L 490,72 C 740,72 892,185 892,365 C 892,525 760,636 500,636" 
+      stroke-width="84" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+      fill="none" 
+    />
+
+    <!-- 2. The 'Z' Glyph: Vertical Stem, Top Bar, Diagonal and Bottom Stroke -->
+    <path 
+      d="M 174,596 L 174,204 L 685,204 L 248,800 L 760,636" 
+      stroke-width="84" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+      fill="none" 
+    />
+
+    <!-- Solid Triangular Base/Wedge for authentic Z glyph thickness -->
+    <polygon 
+      points="248,800 430,722 745,640 430,640" 
+      stroke="none" 
+      fill="#36a1e8" 
+    />
+
+    <!-- 3. Lower B-Loop and Bottom-Left Vertical Hook -->
+    <path 
+      d="M 932,580 C 932,740 882,935 735,1060 C 605,1140 430,1140 280,1140 L 72,1140 L 72,715" 
+      stroke-width="84" 
+      stroke-linecap="square" 
+      stroke-linejoin="round" 
+      fill="none" 
+    />
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix SIRA - BILUZ Infinite Services",
+  "description": "Sistema de Registro de Atención (SIRA) para BILUZ INFINITE SERVICES S.A.C. Prototipo interactivo para Recepción y Cobro y Cierre de Caja.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
