@@ -26,6 +26,9 @@
     <!-- SheetJS (XLSX) for high-fidelity Excel workbook export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <!-- Supabase Client for Cloud Database & Realtime Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Tailwind CSS via CDN (Light Mode Only) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -225,6 +228,15 @@
           <span class="text-[11px] text-slate-400 font-mono" id="live-time-mini">--:--</span>
         </div>
         <p class="text-xs text-slate-300 font-medium">Turno Principal • Ventanilla</p>
+        
+        <!-- Estado de Sincronización Supabase Cloud -->
+        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+          <span class="flex items-center space-x-1.5 text-slate-400">
+            <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-xs shadow-emerald-400/50"></span>
+            <span id="supabase-status-text" class="font-medium text-slate-300">Nube Supabase</span>
+          </span>
+          <span id="supabase-status-badge" class="px-1.5 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-500/30 font-semibold text-[9px]">Sincronizado</span>
+        </div>
         
         <!-- Datos de Sesión Activa -->
         <div class="mt-2.5 pt-2.5 border-t border-slate-800 space-y-2">
@@ -2360,6 +2372,369 @@
       }
 
       // -------------------------------------------------------------
+      // CONFIGURACIÓN DE SUPABASE CLOUD (PostgreSQL en la Nube)
+      // -------------------------------------------------------------
+      const SUPABASE_CONFIG = {
+        url: "https://yyrjlvhtzjwfdcjtohli.supabase.co",
+        anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5cmpsdmh0emp3ZmRjanRvaGxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MDUyODMsImV4cCI6MjEwODA4MTI4M30.sfBj2wb39KJc3uO2SNXGWiPd5OSHnmcMJd4hy6IvIFA"
+      };
+
+      let supabase = null;
+      let supabaseConectado = false;
+
+      function setSupabaseBadge(estado, texto) {
+        const dot = document.getElementById('supabase-status-dot');
+        const txt = document.getElementById('supabase-status-text');
+        const badge = document.getElementById('supabase-status-badge');
+        if (!dot || !badge) return;
+
+        if (estado === 'online') {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-xs shadow-emerald-400/50";
+          if (txt) txt.className = "font-medium text-slate-300";
+          badge.className = "px-1.5 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-500/30 font-semibold text-[9px]";
+          badge.innerText = texto || "Sincronizado";
+        } else if (estado === 'syncing') {
+          dot.className = "w-2 h-2 rounded-full bg-cyan-400 animate-pulse";
+          if (txt) txt.className = "font-medium text-cyan-300";
+          badge.className = "px-1.5 py-0.5 rounded bg-cyan-950/70 text-cyan-400 border border-cyan-500/30 font-semibold text-[9px]";
+          badge.innerText = texto || "Guardando...";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-amber-400";
+          if (txt) txt.className = "font-medium text-amber-300";
+          badge.className = "px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-400 border border-amber-500/30 font-semibold text-[9px]";
+          badge.innerText = texto || "Modo Local";
+        }
+      }
+
+      function inicializarSupabase() {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === 'function') {
+            supabase = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+            supabaseConectado = true;
+            setSupabaseBadge('online', 'En Línea');
+            console.log("☁️ Supabase Cloud conectado exitosamente a:", SUPABASE_CONFIG.url);
+
+            // Iniciar escucha en tiempo real y cargar directorio de clientes
+            iniciarSupabaseRealtime();
+            cargarClientesDesdeSupabase();
+          } else {
+            console.warn("⚠️ SDK de Supabase no disponible en window.supabase. Usando almacenamiento local.");
+            setSupabaseBadge('offline', 'Modo Local');
+          }
+        } catch (e) {
+          console.error("Error al inicializar Supabase:", e);
+          setSupabaseBadge('offline', 'Modo Local');
+        }
+      }
+
+      // Sincronizar fecha desde Supabase
+      async function cargarDatosFechaSupabase(fechaISO) {
+        if (!supabase || !supabaseConectado || !fechaISO) return;
+        try {
+          setSupabaseBadge('syncing', 'Sincronizando...');
+          
+          // Traer cobros/movimientos del día
+          const { data: movs, error: errMovs } = await supabase
+            .from('movimientos')
+            .select('*')
+            .eq('fecha', fechaISO)
+            .order('created_at', { ascending: false });
+
+          // Traer gastos menores del día
+          const { data: gastos, error: errGastos } = await supabase
+            .from('gastos')
+            .select('*')
+            .eq('fecha', fechaISO)
+            .order('created_at', { ascending: false });
+
+          // Traer estado de cierre de caja
+          const opId = state.operadorActivo?.id || 'op-1';
+          const { data: cierres, error: errCierres } = await supabase
+            .from('cierres_caja')
+            .select('*')
+            .eq('fecha', fechaISO)
+            .eq('operador_id', opId)
+            .maybeSingle();
+
+          if (!errMovs && movs && movs.length > 0) {
+            const movsFormateados = movs.map(m => ({
+              id: m.id,
+              hora: m.hora,
+              cliente: m.cliente,
+              doc: m.doc || 'Sin Documento',
+              servicio: m.servicio,
+              metodo: m.metodo,
+              monto: parseFloat(m.monto) || 0,
+              glosa: m.glosa || '',
+              tipo: 'ingreso',
+              cajero: m.cajero || ''
+            }));
+
+            state.movimientos = movsFormateados;
+            if (state.datosPorFecha && state.datosPorFecha[fechaISO]) {
+              state.datosPorFecha[fechaISO].movimientos = movsFormateados;
+            }
+          }
+
+          if (!errGastos && gastos && gastos.length > 0) {
+            const gastosFormateados = gastos.map(g => ({
+              id: g.id,
+              hora: g.hora,
+              motivo: g.motivo,
+              categoria: g.categoria || 'Operativo',
+              medio: g.medio || 'Efectivo',
+              monto: parseFloat(g.monto) || 0,
+              cajero: g.cajero || ''
+            }));
+
+            state.gastos = gastosFormateados;
+            if (state.datosPorFecha && state.datosPorFecha[fechaISO]) {
+              state.datosPorFecha[fechaISO].gastos = gastosFormateados;
+            }
+          }
+
+          if (cierres) {
+            if (state.datosPorFecha && state.datosPorFecha[fechaISO]) {
+              state.datosPorFecha[fechaISO].cerrado = (cierres.estado === 'cerrada');
+              if (cierres.fondo_inicial) {
+                state.datosPorFecha[fechaISO].fondoInicial = parseFloat(cierres.fondo_inicial);
+                state.fondoInicial = parseFloat(cierres.fondo_inicial);
+              }
+            }
+          }
+
+          // Refrescar vistas activas
+          renderTablaMovimientos();
+          actualizarCalculosCierre();
+          actualizarEstadoCierreUI();
+          renderDashboardCharts();
+
+          setSupabaseBadge('online', 'Sincronizado');
+        } catch (e) {
+          console.warn("No se pudo sincronizar fecha desde Supabase:", e);
+          setSupabaseBadge('offline', 'Modo Local');
+        }
+      }
+
+      // Insertar nuevo cobro en Supabase
+      async function syncInsertarMovimientoSupabase(op) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Guardando...');
+          const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+          const { error } = await supabase.from('movimientos').insert([{
+            id: op.id,
+            fecha: fechaActual,
+            hora: op.hora,
+            cliente: op.cliente,
+            doc: op.doc,
+            servicio: op.servicio,
+            glosa: op.glosa || '',
+            metodo: op.metodo,
+            monto: op.monto,
+            cajero: state.operadorActivo?.nombre || 'Alexander Vivar',
+            operador_id: state.operadorActivo?.id || 'op-1'
+          }]);
+          if (error) throw error;
+          setSupabaseBadge('online', 'Sincronizado');
+          console.log("☁️ Cobro guardado en Supabase:", op.id);
+        } catch (e) {
+          console.error("Error al guardar cobro en Supabase:", e);
+          setSupabaseBadge('offline', 'Guardado Local');
+        }
+      }
+
+      // Modificar cobro en Supabase
+      async function syncActualizarMovimientoSupabase(item) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Actualizando...');
+          const { error } = await supabase.from('movimientos').update({
+            hora: item.hora,
+            cliente: item.cliente,
+            doc: item.doc,
+            servicio: item.servicio,
+            metodo: item.metodo,
+            monto: item.monto
+          }).eq('id', item.id);
+          if (error) throw error;
+          setSupabaseBadge('online', 'Sincronizado');
+        } catch (e) {
+          console.error("Error al actualizar cobro en Supabase:", e);
+        }
+      }
+
+      // Eliminar cobro en Supabase
+      async function syncEliminarMovimientoSupabase(id) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Eliminando...');
+          await supabase.from('movimientos').delete().eq('id', id);
+          setSupabaseBadge('online', 'Sincronizado');
+        } catch (e) {
+          console.error("Error al eliminar cobro en Supabase:", e);
+        }
+      }
+
+      // Insertar gasto menor en Supabase
+      async function syncInsertarGastoSupabase(gasto) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Guardando...');
+          const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+          const { error } = await supabase.from('gastos').insert([{
+            id: gasto.id,
+            fecha: fechaActual,
+            hora: gasto.hora,
+            motivo: gasto.motivo,
+            categoria: gasto.categoria || 'Operativo',
+            medio: gasto.medio || 'Efectivo',
+            monto: gasto.monto,
+            cajero: state.operadorActivo?.nombre || 'Alexander Vivar',
+            operador_id: state.operadorActivo?.id || 'op-1'
+          }]);
+          if (error) throw error;
+          setSupabaseBadge('online', 'Sincronizado');
+          console.log("☁️ Gasto menor guardado en Supabase:", gasto.id);
+        } catch (e) {
+          console.error("Error al guardar gasto en Supabase:", e);
+        }
+      }
+
+      // Eliminar gasto menor en Supabase
+      async function syncEliminarGastoSupabase(id) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          await supabase.from('gastos').delete().eq('id', id);
+        } catch (e) {}
+      }
+
+      // Guardar Cierre de Caja en Supabase
+      async function syncGuardarCierreSupabase(cerrado = false) {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Archivando...');
+          const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+          const op = state.operadorActivo || { id: 'op-1', nombre: 'Alexander Vivar', turno: 'Turno Mañana' };
+
+          let totalIngresos = 0;
+          let subEfectivo = 0;
+          state.movimientos.forEach(m => {
+            const v = parseFloat(m.monto) || 0;
+            totalIngresos += v;
+            if (m.metodo === 'Efectivo') subEfectivo += v;
+          });
+
+          let gastosEfectivo = 0;
+          state.gastos.forEach(g => {
+            if (g.medio === 'Efectivo') gastosEfectivo += (parseFloat(g.monto) || 0);
+          });
+
+          const fondo = parseFloat(state.fondoInicial) || 0;
+          const esperado = fondo + subEfectivo - gastosEfectivo;
+          const inputContado = document.getElementById('cierre-efectivo-contado');
+          const contado = inputContado && inputContado.value !== '' ? parseFloat(inputContado.value) : esperado;
+          const diff = contado - esperado;
+
+          const { error } = await supabase.from('cierres_caja').upsert({
+            fecha: fechaActual,
+            operador_id: op.id,
+            operador_nombre: op.nombre,
+            turno: op.turno,
+            fondo_inicial: fondo,
+            efectivo_esperado: esperado,
+            efectivo_contado: contado,
+            diferencia: diff,
+            estado: cerrado ? 'cerrada' : 'abierta',
+            hora_cierre: cerrado ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null
+          }, { onConflict: 'fecha,operador_id' });
+
+          if (error) throw error;
+          setSupabaseBadge('online', 'Sincronizado');
+        } catch (e) {
+          console.error("Error al archivar cierre en Supabase:", e);
+        }
+      }
+
+      // Cargar Clientes desde Supabase
+      async function cargarClientesDesdeSupabase() {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          const { data, error } = await supabase.from('clientes').select('*');
+          if (!error && data && data.length > 0) {
+            data.forEach(c => {
+              const key = c.doc || c.nombre;
+              state.clientesDemo[key] = {
+                nombre: c.nombre,
+                doc: c.doc || 'Sin Documento',
+                tipo: c.tipo || 'Persona Natural',
+                email: c.email || '',
+                telefono: c.telefono || ''
+              };
+            });
+            console.log(`☁️ ${data.length} clientes cargados desde Supabase.`);
+          }
+        } catch (e) {}
+      }
+
+      // Guardar Cliente nuevo en Supabase
+      async function syncInsertarClienteSupabase(cliente) {
+        if (!supabase || !supabaseConectado || !cliente) return;
+        try {
+          if (cliente.doc && cliente.doc !== 'Sin Documento') {
+            await supabase.from('clientes').upsert({
+              doc: cliente.doc,
+              nombre: cliente.nombre,
+              tipo: cliente.tipo || 'Persona Natural',
+              email: cliente.email || '',
+              telefono: cliente.telefono || ''
+            }, { onConflict: 'doc' });
+          } else {
+            await supabase.from('clientes').insert([{
+              nombre: cliente.nombre,
+              tipo: cliente.tipo || 'Cliente por Nombre',
+              email: cliente.email || '',
+              telefono: cliente.telefono || ''
+            }]);
+          }
+        } catch (e) {
+          console.warn("No se pudo guardar cliente en Supabase:", e);
+        }
+      }
+
+      // Supabase Realtime Channel
+      function iniciarSupabaseRealtime() {
+        if (!supabase || !supabaseConectado) return;
+        try {
+          supabase
+            .channel('sira_live_sync')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, (payload) => {
+              console.log("⚡ Cambio en tiempo real detectado en movimientos:", payload);
+              const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+              if (payload.new && payload.new.fecha === fechaActual) {
+                mostrarToast("⚡ Atención sincronizada en tiempo real desde la nube.", "info");
+                cargarDatosFechaSupabase(fechaActual);
+              }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'gastos' }, (payload) => {
+              const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+              if (payload.new && payload.new.fecha === fechaActual) {
+                cargarDatosFechaSupabase(fechaActual);
+              }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'cierres_caja' }, (payload) => {
+              const fechaActual = state.fechaSeleccionada || getFechaISO(0);
+              if (payload.new && payload.new.fecha === fechaActual) {
+                cargarDatosFechaSupabase(fechaActual);
+              }
+            })
+            .subscribe();
+        } catch (e) {
+          console.warn("Realtime no disponible:", e);
+        }
+      }
+
+      // -------------------------------------------------------------
       // ESTADO INICIAL Y DATOS EN MEMORIA
       // -------------------------------------------------------------
       const state = {
@@ -3329,6 +3704,11 @@
         if (mostrarToastMsg) {
           mostrarToast(`Operaciones del ${labelRelativo} (${fechaCap}) cargadas.`, "info");
         }
+
+        // Sincronización asíncrona en la nube con Supabase
+        if (typeof cargarDatosFechaSupabase === 'function') {
+          cargarDatosFechaSupabase(fechaISO);
+        }
       }
 
       function cambiarDiaRelativo(delta) {
@@ -3818,6 +4198,9 @@
         };
 
         state.clientesDemo[key] = cliente;
+        if (typeof syncInsertarClienteSupabase === 'function') {
+          syncInsertarClienteSupabase(cliente);
+        }
         seleccionarClienteObj(cliente);
         closeModal('modal-nuevo-cliente');
         mostrarToast("Cliente registrado y seleccionado para el cobro.", "success");
@@ -4116,6 +4499,14 @@
           state.datosPorOperador[opId].datosPorFecha = JSON.parse(JSON.stringify(state.datosPorFecha));
         }
         guardarDatosOperadoresEnStorage();
+
+        // Sincronizar en Supabase Cloud
+        if (typeof syncInsertarMovimientoSupabase === 'function') {
+          syncInsertarMovimientoSupabase(nuevaOperacion);
+        }
+        if (typeof syncInsertarClienteSupabase === 'function') {
+          syncInsertarClienteSupabase(clienteActual);
+        }
 
         // Actualizar UI
         renderTablaMovimientos();
@@ -4672,6 +5063,13 @@
         }
         guardarDatosOperadoresEnStorage();
 
+        if (tipoRaw === 'ingreso') {
+          const item = state.movimientos.find(m => m.id === id);
+          if (item && typeof syncActualizarMovimientoSupabase === 'function') {
+            syncActualizarMovimientoSupabase(item);
+          }
+        }
+
         actualizarCalculosCierre();
         renderTablaCierre('todos');
         renderTablaMovimientos();
@@ -4699,6 +5097,16 @@
           state.datosPorOperador[opIdDel].datosPorFecha = JSON.parse(JSON.stringify(state.datosPorFecha));
         }
         guardarDatosOperadoresEnStorage();
+
+        if (tipoRaw === 'ingreso') {
+          if (typeof syncEliminarMovimientoSupabase === 'function') {
+            syncEliminarMovimientoSupabase(id);
+          }
+        } else {
+          if (typeof syncEliminarGastoSupabase === 'function') {
+            syncEliminarGastoSupabase(id);
+          }
+        }
 
         actualizarCalculosCierre();
         renderTablaCierre('todos');
@@ -5769,14 +6177,16 @@
         const now = new Date();
         const horaStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-        state.gastos.unshift({
+        const nuevoGastoItem = {
           id: "GAS-" + Math.floor(100 + Math.random() * 900),
           hora: horaStr,
           motivo: motivo,
           categoria: categoria,
           medio: medio,
           monto: monto
-        });
+        };
+
+        state.gastos.unshift(nuevoGastoItem);
 
         if (state.datosPorFecha && state.datosPorFecha[state.fechaSeleccionada]) {
           state.datosPorFecha[state.fechaSeleccionada].gastos = state.gastos;
@@ -5786,6 +6196,10 @@
           state.datosPorOperador[opIdGasto].datosPorFecha = JSON.parse(JSON.stringify(state.datosPorFecha));
         }
         guardarDatosOperadoresEnStorage();
+
+        if (typeof syncInsertarGastoSupabase === 'function') {
+          syncInsertarGastoSupabase(nuevoGastoItem);
+        }
 
         // Limpiar formulario y cerrar
         document.getElementById('form-gasto-menor').reset();
@@ -5842,6 +6256,10 @@
           state.datosPorOperador[opId].datosPorFecha = JSON.parse(JSON.stringify(state.datosPorFecha));
         }
         guardarDatosOperadoresEnStorage();
+
+        if (typeof syncGuardarCierreSupabase === 'function') {
+          syncGuardarCierreSupabase(true);
+        }
 
         actualizarEstadoCierreUI();
         actualizarCalculosCierre();
@@ -7322,6 +7740,11 @@ _¡Gracias por confiar en BILUZ!_`;
       window.addEventListener('DOMContentLoaded', () => {
         // Inicializar almacén multi-día con datos de ejemplo para hoy y días anteriores
         inicializarOperacionesPorFecha();
+
+        // Inicializar conexión con Supabase Cloud
+        if (typeof inicializarSupabase === 'function') {
+          inicializarSupabase();
+        }
 
         // Cargar y mostrar fecha de hoy por defecto
         const hoyISO = getFechaISO(0);
