@@ -211,6 +211,15 @@
               <span class="flex-1 text-left">Panel de Control</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-semibold border border-cyan-500/30">D3</span>
             </button>
+
+            <!-- Nav Item 4: Directorio de Clientes -->
+            <button onclick="abrirModalDirectorioClientes()" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-cyan-300 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
+              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400">
+                <i class="fa-solid fa-address-book text-sm"></i>
+              </div>
+              <span class="flex-1 text-left">Directorio Clientes</span>
+              <span id="sidebar-badge-clientes-count" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-mono font-semibold">0</span>
+            </button>
           </nav>
         </div>
       </div>
@@ -557,6 +566,15 @@
                     </button>
                     <button 
                       type="button" 
+                      onclick="abrirModalDirectorioClientes()"
+                      class="px-3.5 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                      title="Ver todos los clientes registrados y gestionar o eliminar clientes"
+                    >
+                      <i class="fa-solid fa-address-book text-[12px] text-cyan-600"></i>
+                      <span>Directorio / Eliminar Clientes</span>
+                    </button>
+                    <button 
+                      type="button" 
                       onclick="limpiarClienteSeleccionado()"
                       class="px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-slate-600 text-xs font-medium rounded-xl transition cursor-pointer"
                     >
@@ -564,18 +582,11 @@
                     </button>
                   </div>
 
-                  <!-- Chips de acceso rápido para demostración -->
+                  <!-- Acceso rápido para atención directa -->
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] text-slate-400 font-medium mr-1">Clientes frecuentes:</span>
-                    <button type="button" onclick="cargarClienteDemo('20601234567')" class="text-[11px] px-3 py-1.5 bg-gray-50 hover:bg-cyan-50 hover:text-cyan-800 text-slate-700 rounded-xl border border-gray-200 transition cursor-pointer">
-                      Tech Services S.A.C.
-                    </button>
-                    <button type="button" onclick="cargarClienteDemo('47891234')" class="text-[11px] px-3 py-1.5 bg-gray-50 hover:bg-cyan-50 hover:text-cyan-800 text-slate-700 rounded-xl border border-gray-200 transition cursor-pointer">
-                      Carlos Mendoza (DNI)
-                    </button>
-                    <button type="button" onclick="asignarClienteGenericoSoloNombre()" class="text-[11px] px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 rounded-xl border border-cyan-200 font-semibold transition cursor-pointer flex items-center space-x-1">
-                      <i class="fa-solid fa-user-tag text-[10px]"></i>
-                      <span>Atención Solo Nombre</span>
+                    <button type="button" onclick="asignarClienteGenericoSoloNombre()" class="text-[11px] px-3.5 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 rounded-xl border border-cyan-200 font-semibold transition cursor-pointer flex items-center space-x-1.5 shadow-2xs">
+                      <i class="fa-solid fa-user-tag text-[11px]"></i>
+                      <span>Atención Rápida Solo por Nombre</span>
                     </button>
                   </div>
                 </div>
@@ -602,9 +613,15 @@
                     <p id="cliente-doc-preview" class="text-xs text-slate-500 mt-0.5">RUC: 20601234567 • Contacto: gerencia@inversionesandinas.pe</p>
                   </div>
                 </div>
-                <span class="text-xs text-emerald-600 font-semibold flex items-center bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
-                  <i class="fa-solid fa-circle-check mr-1.5 text-xs"></i> Asignado para Cobro
-                </span>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs text-emerald-600 font-semibold flex items-center bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs"></i> Asignado
+                  </span>
+                  <button type="button" onclick="eliminarClienteActivo()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-xl transition cursor-pointer flex items-center space-x-1" title="Eliminar este cliente del sistema y de Supabase">
+                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    <span>Eliminar</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1585,6 +1602,69 @@
 
       </div>
     </main>
+
+    <!-- ============================================================= -->
+    <!-- MODAL 0: DIRECTORIO Y GESTIÓN DE CLIENTES (VER / ELIMINAR)    -->
+    <!-- ============================================================= -->
+    <div id="modal-directorio-clientes" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto hidden">
+      <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-gray-200 space-y-4 my-auto max-h-[90vh] flex flex-col relative">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3.5 border-b border-gray-100">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-base shadow-xs">
+              <i class="fa-solid fa-address-book"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 class="text-base font-bold text-slate-900">Directorio de Clientes</h3>
+                <span id="badge-total-clientes-directorio" class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 font-bold">0 registrados</span>
+              </div>
+              <p class="text-xs text-slate-400">Consulta clientes, asígnalos a ventanilla o elimínalos del sistema</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('modal-directorio-clientes')" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-gray-100 transition cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Barra de búsqueda en vivo y nuevo cliente -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="input-filtro-directorio" 
+              oninput="filtrarDirectorioClientes(this.value)" 
+              placeholder="Buscar por nombre, RUC o DNI..." 
+              class="w-full pl-9 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-400 focus:bg-white transition"
+            />
+          </div>
+          <button 
+            type="button" 
+            onclick="closeModal('modal-directorio-clientes'); openNewClientModal();" 
+            class="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-xs whitespace-nowrap"
+          >
+            <i class="fa-solid fa-plus text-[10px]"></i>
+            <span>Nuevo Cliente</span>
+          </button>
+        </div>
+
+        <!-- Lista de clientes -->
+        <div id="lista-directorio-clientes" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[50vh] pr-1 space-y-1">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span class="text-[11px]"><i class="fa-solid fa-cloud text-cyan-500 mr-1"></i>Sincronizado automáticamente con Supabase Cloud.</span>
+          <button type="button" onclick="closeModal('modal-directorio-clientes')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+
+      </div>
+    </div>
 
     <!-- ============================================================= -->
     <!-- MODAL 1: NUEVO CLIENTE (SOLO NOMBRE O CON DNI/RUC OPCIONAL)     -->
@@ -2673,6 +2753,9 @@
               };
             });
             console.log(`☁️ ${data.length} clientes cargados desde Supabase.`);
+            if (typeof actualizarContadorDirectorioClientes === 'function') {
+              actualizarContadorDirectorioClientes();
+            }
           }
         } catch (e) {}
       }
@@ -2702,6 +2785,23 @@
         }
       }
 
+      // Eliminar cliente en Supabase Cloud
+      async function syncEliminarClienteSupabase(doc, nombre) {
+        if (!supabaseClient || !supabaseConectado) return;
+        try {
+          setSupabaseBadge('syncing', 'Eliminando...');
+          if (doc && doc !== 'Sin Documento') {
+            await supabaseClient.from('clientes').delete().eq('doc', doc);
+          } else if (nombre) {
+            await supabaseClient.from('clientes').delete().eq('nombre', nombre);
+          }
+          setSupabaseBadge('online', 'Sincronizado');
+          console.log("☁️ Cliente eliminado de Supabase:", doc || nombre);
+        } catch (e) {
+          console.error("Error al eliminar cliente de Supabase:", e);
+        }
+      }
+
       // Supabase Realtime Channel
       function iniciarSupabaseRealtime() {
         if (!supabaseClient || !supabaseConectado) return;
@@ -2727,6 +2827,11 @@
               if (payload.new && payload.new.fecha === fechaActual) {
                 cargarDatosFechaSupabase(fechaActual);
               }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'clientes' }, () => {
+              console.log("⚡ Cambio en clientes detectado en tiempo real.");
+              cargarClientesDesdeSupabase();
+              actualizarContadorDirectorioClientes();
             })
             .subscribe();
         } catch (e) {
@@ -2800,30 +2905,9 @@
           }
         },
 
-        // Directorio de Clientes Demo
-        clientesDemo: {
-          "20601234567": {
-            nombre: "Tech Services & Logistics S.A.C.",
-            tipo: "Persona Jurídica",
-            doc: "20601234567",
-            email: "contacto@techservices.pe",
-            telefono: "987112233"
-          },
-          "47891234": {
-            nombre: "Carlos Alberto Mendoza Ramos",
-            tipo: "Persona Natural",
-            doc: "47891234",
-            email: "carlos.mendoza@gmail.com",
-            telefono: "991234567"
-          },
-          "20608941231": {
-            nombre: "Inversiones & Asesorías Andinas S.A.C.",
-            tipo: "Persona Jurídica",
-            doc: "20608941231",
-            email: "gerencia@inversionesandinas.pe",
-            telefono: "984556677"
-          }
-        },
+        // Directorio de Clientes (se poblará con clientes reales de Supabase o ingresados en ventanilla)
+        clientesDemo: {},
+        clienteActivo: null,
 
         // Operadores autorizados para inicio de sesión (Exclusivamente Alexander Vivar y Luz Rodriguez con PIN 1234)
         operadores: [
@@ -2920,8 +3004,8 @@
         return `${yyyy}-${mm}-${dd}`;
       }
 
-      const STORAGE_KEY_OPERADORES = 'sira_caja_datos_operadores_v3';
-      const STORAGE_KEY_OPERADOR_ACTIVO = 'sira_caja_operador_activo_id_v3';
+      const STORAGE_KEY_OPERADORES = 'sira_caja_datos_operadores_prod_v1';
+      const STORAGE_KEY_OPERADOR_ACTIVO = 'sira_caja_operador_activo_id_prod_v1';
 
       function guardarDatosOperadoresEnStorage() {
         try {
@@ -2951,9 +3035,6 @@
 
       function inicializarOperacionesPorFecha() {
         const hoyISO = getFechaISO(0);
-        const ayerISO = getFechaISO(-1);
-        const anteayerISO = getFechaISO(-2);
-        const tresDiasISO = getFechaISO(-3);
 
         // Recuperar operador activo previo si existe
         try {
@@ -2963,18 +3044,15 @@
           }
         } catch (e) {}
 
-        // Intentar recuperar datos previos guardados en localStorage
+        // Intentar recuperar datos reales guardados en localStorage
         try {
           const guardado = localStorage.getItem(STORAGE_KEY_OPERADORES);
           if (guardado) {
             const parsed = JSON.parse(guardado);
-            if (parsed && parsed['op-1']?.datosPorFecha && parsed['op-2']?.datosPorFecha) {
-              // Validar que ambos operadores tengan datos independientes y válidos
-              const idAV = parsed['op-1'].datosPorFecha[hoyISO]?.movimientos?.[0]?.id;
-              const idLR = parsed['op-2'].datosPorFecha[hoyISO]?.movimientos?.[0]?.id;
-              if (idAV && idLR && idAV !== idLR) {
-                state.datosPorOperador = parsed;
-                const activeId = state.operadorActivo?.id || 'op-1';
+            if (parsed && parsed['op-1'] && parsed['op-2']) {
+              state.datosPorOperador = parsed;
+              const activeId = state.operadorActivo?.id || 'op-1';
+              if (state.datosPorOperador[activeId]?.datosPorFecha) {
                 state.datosPorFecha = JSON.parse(JSON.stringify(state.datosPorOperador[activeId].datosPorFecha));
                 state.fondoInicial = state.datosPorOperador[activeId].fondoInicial ?? (activeId === 'op-2' ? 200.00 : 150.00);
                 return;
@@ -2986,454 +3064,23 @@
         }
 
         // =========================================================
-        // DATOS INDEPENDIENTES: ALEXANDER VIVAR (Turno Mañana)
+        // ESTADO INICIAL LIMPIO DE PRODUCCIÓN (100% EN BLANCO)
         // =========================================================
         const datosAlexander = {
           [hoyISO]: {
-            movimientos: [
-              {
-                id: "OP-0841",
-                hora: "09:30",
-                cliente: "Tech Services & Logistics S.A.C.",
-                doc: "20601234567",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0842",
-                hora: "10:45",
-                cliente: "Carlos Alberto Mendoza Ramos",
-                doc: "47891234",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Yape",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0843",
-                hora: "11:20",
-                cliente: "Boutique & Creaciones Lima",
-                doc: "10458923112",
-                servicio: "Implementación Facturación Electrónica",
-                metodo: "Plin",
-                monto: 320.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0844",
-                hora: "12:10",
-                cliente: "Inversiones & Asesorías Andinas S.A.C.",
-                doc: "20608941231",
-                servicio: "Constitución de Empresa (S.A.C. / E.I.R.L.)",
-                metodo: "Efectivo",
-                monto: 450.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-101",
-                hora: "10:15",
-                motivo: "Movilidad para trámites en Notaría y SUNAT",
-                categoria: "Movilidad & Tramites",
-                medio: "Efectivo",
-                monto: 35.00
-              },
-              {
-                id: "GAS-102",
-                hora: "11:40",
-                motivo: "Agua embotellada y refrigerio para oficina",
-                categoria: "Refrigerios & Insumos",
-                medio: "Efectivo",
-                monto: 25.00
-              }
-            ],
+            movimientos: [],
+            gastos: [],
             fondoInicial: 150.00,
             cerrado: false
-          },
-          [ayerISO]: {
-            movimientos: [
-              {
-                id: "OP-0835",
-                hora: "08:45",
-                cliente: "Constructora del Pacífico S.A.C.",
-                doc: "20541298451",
-                servicio: "Regularización de Libros Electrónicos",
-                metodo: "Transferencia",
-                monto: 280.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0836",
-                hora: "09:50",
-                cliente: "Dra. Sofía Alarcón Benavides",
-                doc: "41982345",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Yape",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0837",
-                hora: "11:15",
-                cliente: "Agropecuaria San Jerónimo S.R.L.",
-                doc: "20489912001",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0838",
-                hora: "13:30",
-                cliente: "Distribuidora Mayorista El Sol",
-                doc: "20194827163",
-                servicio: "Fraccionamiento de Deuda Tributaria",
-                metodo: "Efectivo",
-                monto: 120.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0839",
-                hora: "15:40",
-                cliente: "Gourmet Catering & Eventos E.I.R.L.",
-                doc: "20603487192",
-                servicio: "Diseño de Identidad & Manual de Marca",
-                metodo: "Plin",
-                monto: 550.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0840",
-                hora: "17:10",
-                cliente: "Lic. Miguel Ángel Torres",
-                doc: "09823412",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Efectivo",
-                monto: 200.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-098",
-                hora: "11:00",
-                motivo: "Envío courier con documentos notariales SUNARP",
-                categoria: "Courier & Envíos",
-                medio: "Efectivo",
-                monto: 28.00
-              },
-              {
-                id: "GAS-099",
-                hora: "14:20",
-                motivo: "Resma de papel bond A4 y tóner de contingencia",
-                categoria: "Útiles de Oficina",
-                medio: "Efectivo",
-                monto: 42.00
-              }
-            ],
-            fondoInicial: 150.00,
-            cerrado: true
-          },
-          [anteayerISO]: {
-            movimientos: [
-              {
-                id: "OP-0828",
-                hora: "09:10",
-                cliente: "Inversiones Gastronómicas del Sur",
-                doc: "20512874193",
-                servicio: "Constitución de Empresa (S.A.C. / E.I.R.L.)",
-                metodo: "Transferencia",
-                monto: 450.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0829",
-                hora: "10:30",
-                cliente: "Transportes y Carga Rápida Express",
-                doc: "20604128945",
-                servicio: "Implementación Facturación Electrónica",
-                metodo: "Transferencia",
-                monto: 320.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0830",
-                hora: "12:05",
-                cliente: "Patricia Elena Cordova Ruiz",
-                doc: "45129874",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Yape",
-                monto: 180.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-095",
-                hora: "10:00",
-                motivo: "Movilidad taxi gestiones SUNAT Chacarilla",
-                categoria: "Movilidad & Trámites",
-                medio: "Efectivo",
-                monto: 35.00
-              },
-              {
-                id: "GAS-096",
-                hora: "13:15",
-                motivo: "Almuerzo de trabajo equipo de fiscalización",
-                categoria: "Refrigerios",
-                medio: "Efectivo",
-                monto: 45.00
-              }
-            ],
-            fondoInicial: 150.00,
-            cerrado: true
-          },
-          [tresDiasISO]: {
-            movimientos: [
-              {
-                id: "OP-0822",
-                hora: "08:50",
-                cliente: "Consultora Médica San Mateo S.A.C.",
-                doc: "20605128491",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0823",
-                hora: "10:15",
-                cliente: "Roberto Carlos Quispe Huanca",
-                doc: "43219876",
-                servicio: "Fraccionamiento de Deuda Tributaria",
-                metodo: "Efectivo",
-                monto: 120.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-092",
-                hora: "11:30",
-                motivo: "Fotocopias y legalizaciones de firmas Notaría",
-                categoria: "Gastos Notariales",
-                medio: "Efectivo",
-                monto: 35.00
-              }
-            ],
-            fondoInicial: 150.00,
-            cerrado: true
           }
         };
 
-        // =========================================================
-        // DATOS INDEPENDIENTES: LUZ RODRIGUEZ (Turno Tarde)
-        // =========================================================
         const datosLuz = {
           [hoyISO]: {
-            movimientos: [
-              {
-                id: "OP-0901",
-                hora: "14:15",
-                cliente: "Consultoría & Finanzas Globales S.A.C.",
-                doc: "20556781234",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Transferencia",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0902",
-                hora: "15:00",
-                cliente: "Inversiones del Sur E.I.R.L.",
-                doc: "20609871243",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Efectivo",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0903",
-                hora: "16:10",
-                cliente: "Estudio Jurídico Morales & Asoc.",
-                doc: "20491827361",
-                servicio: "Fraccionamiento de Deuda Tributaria",
-                metodo: "Yape",
-                monto: 120.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0904",
-                hora: "16:45",
-                cliente: "Distribuidora FarmaSalud Perú",
-                doc: "20604512398",
-                servicio: "Regularización de Libros Electrónicos",
-                metodo: "Efectivo",
-                monto: 280.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0905",
-                hora: "17:30",
-                cliente: "Grupo Empresarial Horizonte S.A.C.",
-                doc: "20519827341",
-                servicio: "Diseño de Identidad & Manual de Marca",
-                metodo: "Plin",
-                monto: 550.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0906",
-                hora: "18:15",
-                cliente: "Mariana Lucía Paredes Castro",
-                doc: "42198754",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Otros (POS)",
-                monto: 150.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-201",
-                hora: "15:30",
-                motivo: "Útiles de oficina y papel fotocopia A4",
-                categoria: "Útiles y Papelería",
-                medio: "Efectivo",
-                monto: 30.00
-              },
-              {
-                id: "GAS-202",
-                hora: "17:00",
-                motivo: "Movilidad express entrega de liquidaciones",
-                categoria: "Movilidad & Tramites",
-                medio: "Efectivo",
-                monto: 20.00
-              }
-            ],
+            movimientos: [],
+            gastos: [],
             fondoInicial: 200.00,
             cerrado: false
-          },
-          [ayerISO]: {
-            movimientos: [
-              {
-                id: "OP-0891",
-                hora: "14:30",
-                cliente: "Constructora & Acabados Modernos S.A.C.",
-                doc: "20567123987",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0892",
-                hora: "16:00",
-                cliente: "Dra. Melissa Vega Pinedo",
-                doc: "46891234",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Yape",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0893",
-                hora: "17:40",
-                cliente: "Agencia de Viajes Rutas del Perú",
-                doc: "20601298453",
-                servicio: "Desarrollo Web Corporativo One-Page",
-                metodo: "Transferencia",
-                monto: 850.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-190",
-                hora: "16:20",
-                motivo: "Recarga de tinta y tóner para impresora",
-                categoria: "Útiles de Oficina",
-                medio: "Efectivo",
-                monto: 45.00
-              }
-            ],
-            fondoInicial: 200.00,
-            cerrado: true
-          },
-          [anteayerISO]: {
-            movimientos: [
-              {
-                id: "OP-0880",
-                hora: "15:10",
-                cliente: "Distribuciones Médicas del Centro",
-                doc: "20489912003",
-                servicio: "Fraccionamiento de Deuda Tributaria",
-                metodo: "Efectivo",
-                monto: 120.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0881",
-                hora: "16:30",
-                cliente: "Café Bistro Gourmet E.I.R.L.",
-                doc: "20594812369",
-                servicio: "Constitución de Empresa (S.A.C. / E.I.R.L.)",
-                metodo: "Plin",
-                monto: 450.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-185",
-                hora: "15:45",
-                motivo: "Taxi para gestiones bancarias de detracciones",
-                categoria: "Movilidad & Trámites",
-                medio: "Efectivo",
-                monto: 25.00
-              }
-            ],
-            fondoInicial: 200.00,
-            cerrado: true
-          },
-          [tresDiasISO]: {
-            movimientos: [
-              {
-                id: "OP-0870",
-                hora: "14:40",
-                cliente: "Transportes Multimodales Express",
-                doc: "20604128999",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: "OP-0871",
-                hora: "16:50",
-                cliente: "Comercializadora El Roble S.A.C.",
-                doc: "20478129599",
-                servicio: "Implementación Facturación Electrónica",
-                metodo: "Plin",
-                monto: 320.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: [
-              {
-                id: "GAS-180",
-                hora: "17:15",
-                motivo: "Refrigerio y café para atención vespertina",
-                categoria: "Refrigerios",
-                medio: "Efectivo",
-                monto: 15.00
-              }
-            ],
-            fondoInicial: 200.00,
-            cerrado: true
           }
         };
 
@@ -3467,100 +3114,9 @@
         }
         if (!state.datosPorFecha[fechaISO]) {
           const isLuz = state.operadorActivo?.id === 'op-2';
-          const seed = fechaISO.split('-').reduce((acc, part) => acc + parseInt(part), 0);
           state.datosPorFecha[fechaISO] = {
-            movimientos: isLuz ? [
-              {
-                id: `OP-${(seed * 9) % 800 + 200}`,
-                hora: "14:20",
-                cliente: "Corporación Minera y Servicios S.A.C.",
-                doc: "20501982741",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Transferencia",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: `OP-${(seed * 9 + 1) % 800 + 200}`,
-                hora: "16:00",
-                cliente: "Comercializadora & Abastos del Centro",
-                doc: "20601248912",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Efectivo",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: `OP-${(seed * 9 + 2) % 800 + 200}`,
-                hora: "17:45",
-                cliente: "Inmobiliaria Los Nogales S.A.C.",
-                doc: "20481239851",
-                servicio: "Constitución de Empresa (S.A.C. / E.I.R.L.)",
-                metodo: "Plin",
-                monto: 450.00,
-                tipo: "ingreso"
-              }
-            ] : [
-              {
-                id: `OP-${(seed * 7) % 800 + 100}`,
-                hora: "09:15",
-                cliente: "Corporación Minera y Servicios S.A.C.",
-                doc: "20501982741",
-                servicio: "Declaración Mensual PDT / SIRE",
-                metodo: "Transferencia",
-                monto: 180.00,
-                tipo: "ingreso"
-              },
-              {
-                id: `OP-${(seed * 7 + 1) % 800 + 100}`,
-                hora: "11:30",
-                cliente: "Dra. Carmen Rosa Ramos Flores",
-                doc: "46129853",
-                servicio: "Asesoría Tributaria Especializada",
-                metodo: "Yape",
-                monto: 150.00,
-                tipo: "ingreso"
-              },
-              {
-                id: `OP-${(seed * 7 + 2) % 800 + 100}`,
-                hora: "12:15",
-                cliente: "Comercializadora & Abastos del Centro",
-                doc: "20601248912",
-                servicio: "Regularización de Libros Electrónicos",
-                metodo: "Efectivo",
-                monto: 280.00,
-                tipo: "ingreso"
-              },
-              {
-                id: `OP-${(seed * 7 + 3) % 800 + 100}`,
-                hora: "13:40",
-                cliente: "Inmobiliaria Los Nogales S.A.C.",
-                doc: "20481239851",
-                servicio: "Constitución de Empresa (S.A.C. / E.I.R.L.)",
-                metodo: "Transferencia",
-                monto: 450.00,
-                tipo: "ingreso"
-              }
-            ],
-            gastos: isLuz ? [
-              {
-                id: `GAS-${(seed * 5) % 80 + 20}`,
-                hora: "16:30",
-                motivo: "Útiles de oficina y fotocopias",
-                categoria: "Útiles de Oficina",
-                medio: "Efectivo",
-                monto: 25.00
-              }
-            ] : [
-              {
-                id: `GAS-${(seed * 3) % 80 + 20}`,
-                hora: "11:00",
-                motivo: "Movilidad para trámites en Notaría y SUNAT",
-                categoria: "Movilidad & Trámites",
-                medio: "Efectivo",
-                monto: 30.00
-              }
-            ],
+            movimientos: [],
+            gastos: [],
             fondoInicial: isLuz ? 200.00 : 150.00,
             cerrado: fechaISO < hoyISO
           };
@@ -3568,6 +3124,18 @@
         }
         return state.datosPorFecha[fechaISO];
       }
+
+      // Función de utilidad administrativa para reiniciar la caja local a cero si se requiere
+      window.reiniciarCajaLocal = function() {
+        if (confirm("¿Estás seguro de que deseas reiniciar todos los datos locales de caja? Esta acción dejará la caja en blanco.")) {
+          try {
+            localStorage.removeItem(STORAGE_KEY_OPERADORES);
+            localStorage.removeItem(STORAGE_KEY_OPERADOR_ACTIVO);
+            localStorage.clear();
+          } catch(e) {}
+          location.reload();
+        }
+      };
 
       function abrirModalFondoInicial() {
         const input = document.getElementById('input-nuevo-fondo');
@@ -3796,14 +3364,19 @@
           return;
         }
 
-        // Buscar coincidencias por nombre o documento
+        // Buscar coincidencias por nombre o documento sin duplicados
         const matches = [];
+        const seen = new Set();
         for (const key in state.clientesDemo) {
           const c = state.clientesDemo[key];
+          if (!c || !c.nombre) continue;
+          const uId = (c.doc && c.doc !== 'Sin Documento') ? c.doc : c.nombre.toLowerCase();
+          if (seen.has(uId)) continue;
           const nombreMatch = c.nombre && c.nombre.toLowerCase().includes(query);
           const docMatch = c.doc && c.doc.toLowerCase().includes(query);
           if (nombreMatch || docMatch) {
-            matches.push(c);
+            seen.add(uId);
+            matches.push({ ...c, _key: key });
           }
         }
 
@@ -3815,23 +3388,274 @@
         list.innerHTML = '';
         matches.slice(0, 5).forEach(c => {
           const div = document.createElement('div');
-          div.className = "px-4 py-3 hover:bg-cyan-50 cursor-pointer flex items-center justify-between transition border-b border-gray-100 last:border-0";
-          div.innerHTML = `
-            <div>
-              <p class="font-semibold text-slate-800 text-xs">${c.nombre}</p>
-              <p class="text-[11px] text-slate-400 font-mono">${c.doc || 'Sin Documento'} • ${c.tipo || 'Cliente'}</p>
-            </div>
-            <span class="text-[10px] text-cyan-700 font-semibold bg-cyan-50 px-2.5 py-1 rounded-lg border border-cyan-200">Seleccionar</span>
+          div.className = "px-4 py-3 hover:bg-cyan-50 flex items-center justify-between transition border-b border-gray-100 last:border-0";
+          
+          const infoDiv = document.createElement('div');
+          infoDiv.className = "flex-1 mr-2 cursor-pointer";
+          infoDiv.innerHTML = `
+            <p class="font-semibold text-slate-800 text-xs">${c.nombre}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${c.doc || 'Sin Documento'} • ${c.tipo || 'Cliente'}</p>
           `;
-          div.onclick = () => {
+          infoDiv.onclick = () => {
             seleccionarClienteObj(c);
             dropdown.classList.add('hidden');
           };
+
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = "flex items-center space-x-1.5 flex-shrink-0";
+
+          const btnSelect = document.createElement('button');
+          btnSelect.type = "button";
+          btnSelect.className = "text-[10px] text-cyan-700 font-semibold bg-cyan-50 hover:bg-cyan-100 px-2.5 py-1 rounded-lg border border-cyan-200 transition cursor-pointer";
+          btnSelect.innerText = "Seleccionar";
+          btnSelect.onclick = (e) => {
+            e.stopPropagation();
+            seleccionarClienteObj(c);
+            dropdown.classList.add('hidden');
+          };
+
+          const btnDelete = document.createElement('button');
+          btnDelete.type = "button";
+          btnDelete.title = "Eliminar cliente del sistema y Supabase";
+          btnDelete.className = "p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer";
+          btnDelete.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+          btnDelete.onclick = (e) => {
+            e.stopPropagation();
+            dropdown.classList.add('hidden');
+            confirmarEliminarCliente(c._key, c.doc, c.nombre);
+          };
+
+          actionsDiv.appendChild(btnSelect);
+          actionsDiv.appendChild(btnDelete);
+
+          div.appendChild(infoDiv);
+          div.appendChild(actionsDiv);
           list.appendChild(div);
         });
 
         dropdown.classList.remove('hidden');
       }
+
+      // -------------------------------------------------------------
+      // DIRECTORIO Y GESTIÓN DE CLIENTES (VER / ASIGNAR / ELIMINAR)
+      // -------------------------------------------------------------
+      function actualizarContadorDirectorioClientes() {
+        const keys = Object.keys(state.clientesDemo || {});
+        const uniqueClients = new Set();
+        keys.forEach(k => {
+          const c = state.clientesDemo[k];
+          if (c && c.nombre) {
+            uniqueClients.add((c.doc && c.doc !== 'Sin Documento') ? c.doc : c.nombre.toLowerCase());
+          }
+        });
+        const count = uniqueClients.size;
+        const badgeSidebar = document.getElementById('sidebar-badge-clientes-count');
+        if (badgeSidebar) badgeSidebar.innerText = count.toString();
+        const badgeModal = document.getElementById('badge-total-clientes-directorio');
+        if (badgeModal) badgeModal.innerText = `${count} ${count === 1 ? 'registrado' : 'registrados'}`;
+      }
+      window.actualizarContadorDirectorioClientes = actualizarContadorDirectorioClientes;
+
+      function abrirModalDirectorioClientes() {
+        const modal = document.getElementById('modal-directorio-clientes');
+        if (!modal) return;
+        const input = document.getElementById('input-filtro-directorio');
+        if (input) input.value = '';
+        renderDirectorioClientes('');
+        modal.classList.remove('hidden');
+        if (input) {
+          setTimeout(() => input.focus(), 80);
+        }
+      }
+      window.abrirModalDirectorioClientes = abrirModalDirectorioClientes;
+
+      function filtrarDirectorioClientes(query) {
+        renderDirectorioClientes(query || '');
+      }
+      window.filtrarDirectorioClientes = filtrarDirectorioClientes;
+
+      function renderDirectorioClientes(filtro = '') {
+        const lista = document.getElementById('lista-directorio-clientes');
+        if (!lista) return;
+
+        const term = (filtro || '').trim().toLowerCase();
+        
+        // Obtener lista única de clientes
+        const mapUnicos = new Map();
+        for (const k in state.clientesDemo) {
+          const c = state.clientesDemo[k];
+          if (!c || !c.nombre) continue;
+          const uniqueId = (c.doc && c.doc !== 'Sin Documento') ? ('DOC_' + c.doc) : ('NOM_' + c.nombre.toLowerCase());
+          if (!mapUnicos.has(uniqueId)) {
+            mapUnicos.set(uniqueId, { ...c, _key: k });
+          }
+        }
+
+        const clientes = Array.from(mapUnicos.values());
+        
+        const filtrados = clientes.filter(c => {
+          if (!term) return true;
+          const nom = (c.nombre || '').toLowerCase();
+          const doc = (c.doc || '').toLowerCase();
+          const tel = (c.telefono || '').toLowerCase();
+          const mail = (c.email || '').toLowerCase();
+          const tipo = (c.tipo || '').toLowerCase();
+          return nom.includes(term) || doc.includes(term) || tel.includes(term) || mail.includes(term) || tipo.includes(term);
+        });
+
+        // Ordenar alfabéticamente
+        filtrados.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+
+        if (filtrados.length === 0) {
+          lista.innerHTML = `
+            <div class="py-12 text-center text-slate-400">
+              <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 text-lg">
+                <i class="fa-solid fa-users-slash"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-600">No se encontraron clientes</p>
+              <p class="text-xs text-slate-400 mt-1">${term ? 'No hay coincidencias para "' + term + '"' : 'Aún no hay clientes registrados en la base de datos'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+        filtrados.forEach(c => {
+          const docBadge = (c.doc && c.doc !== 'Sin Documento') 
+            ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold border border-slate-200">${c.doc}</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium border border-amber-200">Sin Doc</span>`;
+
+          const tipoBadge = c.tipo === 'Persona Jurídica'
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">Empresa</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Natural</span>`;
+
+          const contacto = [c.telefono, c.email].filter(Boolean).join(' • ');
+
+          const safeNombre = (c.nombre || '').replace(/'/g, "\\'");
+          const safeDoc = (c.doc || '').replace(/'/g, "\\'");
+          const safeKey = (c._key || '').replace(/'/g, "\\'");
+
+          html += `
+            <div class="p-3.5 hover:bg-slate-50 rounded-2xl transition flex items-center justify-between gap-3 border border-slate-100 mb-1.5">
+              <div class="flex items-center space-x-3 min-w-0 flex-1">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex-shrink-0 flex items-center justify-center text-cyan-700 font-bold text-xs uppercase shadow-2xs">
+                  ${(c.nombre || 'C').substring(0, 2)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-xs font-bold text-slate-800 truncate" title="${c.nombre}">${c.nombre}</h4>
+                    ${tipoBadge}
+                    ${docBadge}
+                  </div>
+                  ${contacto ? `<p class="text-[11px] text-slate-400 truncate mt-0.5 font-mono">${contacto}</p>` : `<p class="text-[10px] text-slate-400 mt-0.5">Cliente en ventanilla</p>`}
+                </div>
+              </div>
+              <div class="flex items-center space-x-1.5 flex-shrink-0">
+                <button 
+                  type="button" 
+                  onclick="seleccionarClienteDesdeDirectorio('${safeKey}', '${safeDoc}', '${safeNombre}')" 
+                  class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-medium rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-1"
+                  title="Cargar a ventanilla"
+                >
+                  <i class="fa-solid fa-check text-[10px]"></i>
+                  <span>Asignar</span>
+                </button>
+                <button 
+                  type="button" 
+                  onclick="confirmarEliminarCliente('${safeKey}', '${safeDoc}', '${safeNombre}')" 
+                  class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl transition cursor-pointer"
+                  title="Eliminar cliente del sistema y Supabase"
+                >
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        lista.innerHTML = html;
+      }
+      window.renderDirectorioClientes = renderDirectorioClientes;
+
+      function seleccionarClienteDesdeDirectorio(key, doc, nombre) {
+        let c = state.clientesDemo[key];
+        if (!c && doc && doc !== 'Sin Documento') c = state.clientesDemo[doc];
+        if (!c && nombre) c = state.clientesDemo[nombre];
+        if (!c) {
+          for (const k in state.clientesDemo) {
+            const item = state.clientesDemo[k];
+            if ((doc && item.doc === doc && doc !== 'Sin Documento') || (nombre && item.nombre === nombre)) {
+              c = item;
+              break;
+            }
+          }
+        }
+
+        if (c) {
+          seleccionarClienteObj(c);
+          closeModal('modal-directorio-clientes');
+          mostrarToast(`Cliente "${c.nombre}" asignado a ventanilla.`, 'success');
+        }
+      }
+      window.seleccionarClienteDesdeDirectorio = seleccionarClienteDesdeDirectorio;
+
+      function confirmarEliminarCliente(key, doc, nombre) {
+        const docTxt = doc && doc !== 'Sin Documento' ? ` (Doc: ${doc})` : '';
+        const confirmar = confirm(`¿Estás seguro de que deseas eliminar permanentemente al cliente?\n\n"${nombre}"${docTxt}\n\nEsta acción lo removerá de la lista y de la base de datos de Supabase.`);
+        if (confirmar) {
+          eliminarClienteDefinitivo(key, doc, nombre);
+        }
+      }
+      window.confirmarEliminarCliente = confirmarEliminarCliente;
+
+      async function eliminarClienteDefinitivo(key, doc, nombre) {
+        // 1. Eliminar de state.clientesDemo todas las llaves asociadas
+        const keysToDelete = [];
+        for (const k in state.clientesDemo) {
+          const item = state.clientesDemo[k];
+          if (k === key || (doc && item.doc === doc && doc !== 'Sin Documento') || (nombre && item.nombre === nombre)) {
+            keysToDelete.push(k);
+          }
+        }
+        keysToDelete.forEach(k => delete state.clientesDemo[k]);
+
+        // 2. Si el cliente activo en ventanilla es el que se acaba de eliminar, limpiar ventanilla
+        if (state.clienteActivo && ((doc && state.clienteActivo.doc === doc && doc !== 'Sin Documento') || (nombre && state.clienteActivo.nombre === nombre))) {
+          limpiarClienteSeleccionado();
+        } else {
+          const inputNombre = document.getElementById('input-cliente-nombre');
+          if (inputNombre && inputNombre.value.trim() === (nombre || '').trim()) {
+            limpiarClienteSeleccionado();
+          }
+        }
+
+        // 3. Sincronizar borrado con Supabase Cloud
+        if (typeof syncEliminarClienteSupabase === 'function') {
+          await syncEliminarClienteSupabase(doc, nombre);
+        }
+
+        // 4. Actualizar interfaz y contador
+        actualizarContadorDirectorioClientes();
+        const inputFiltro = document.getElementById('input-filtro-directorio');
+        renderDirectorioClientes(inputFiltro ? inputFiltro.value : '');
+
+        mostrarToast(`Cliente "${nombre}" eliminado del sistema.`, 'info');
+      }
+      window.eliminarClienteDefinitivo = eliminarClienteDefinitivo;
+
+      function eliminarClienteActivo() {
+        const nombreInput = document.getElementById('input-cliente-nombre')?.value.trim() || '';
+        const docInput = document.getElementById('input-cliente-doc')?.value.trim() || '';
+        const clienteActual = state.clienteActivo || (nombreInput ? { nombre: nombreInput, doc: docInput } : null);
+
+        if (!clienteActual || (!clienteActual.nombre && !clienteActual.doc)) {
+          mostrarToast("No hay ningún cliente seleccionado en ventanilla para eliminar.", "warning");
+          return;
+        }
+
+        confirmarEliminarCliente(clienteActual.doc || clienteActual.nombre, clienteActual.doc, clienteActual.nombre);
+      }
+      window.eliminarClienteActivo = eliminarClienteActivo;
 
       // -------------------------------------------------------------
       // CONTROL DE DOCUMENTO (DNI / RUC): SOLO NUMÉRICO Y 8 U 11 DÍGITOS
@@ -3988,6 +3812,7 @@
       }
 
       function seleccionarClienteObj(cliente) {
+        state.clienteActivo = cliente;
         const inputNombre = document.getElementById('input-cliente-nombre');
         const inputDoc = document.getElementById('input-cliente-doc');
         if (inputNombre) inputNombre.value = cliente.nombre || '';
@@ -4067,6 +3892,12 @@
         };
 
         state.clientesDemo[idKey] = cliente;
+        if (typeof syncInsertarClienteSupabase === 'function') {
+          syncInsertarClienteSupabase(cliente);
+        }
+        if (typeof actualizarContadorDirectorioClientes === 'function') {
+          actualizarContadorDirectorioClientes();
+        }
         seleccionarClienteObj(cliente);
         mostrarToast(`Cliente "${nombre}" listo para el cobro.`, "success");
       }
@@ -4095,6 +3926,7 @@
       }
 
       function limpiarClienteSeleccionado() {
+        state.clienteActivo = null;
         const inputNombre = document.getElementById('input-cliente-nombre');
         const inputDoc = document.getElementById('input-cliente-doc');
         if (inputNombre) inputNombre.value = '';
@@ -4200,6 +4032,9 @@
         state.clientesDemo[key] = cliente;
         if (typeof syncInsertarClienteSupabase === 'function') {
           syncInsertarClienteSupabase(cliente);
+        }
+        if (typeof actualizarContadorDirectorioClientes === 'function') {
+          actualizarContadorDirectorioClientes();
         }
         seleccionarClienteObj(cliente);
         closeModal('modal-nuevo-cliente');
@@ -5272,7 +5107,15 @@
           state.datosPorFecha = JSON.parse(JSON.stringify(state.datosPorOperador[nuevoOpId].datosPorFecha));
           state.fondoInicial = state.datosPorOperador[nuevoOpId].fondoInicial ?? (nuevoOpId === 'op-2' ? 200.00 : 150.00);
         } else {
-          const fallback = (typeof datosLuz !== 'undefined' && nuevoOpId === 'op-2') ? datosLuz : ((typeof datosAlexander !== 'undefined') ? datosAlexander : {});
+          const hoyISO = getFechaISO(0);
+          const fallback = {
+            [hoyISO]: {
+              movimientos: [],
+              gastos: [],
+              fondoInicial: nuevoOpId === 'op-2' ? 200.00 : 150.00,
+              cerrado: false
+            }
+          };
           state.datosPorOperador[nuevoOpId] = {
             fondoInicial: nuevoOpId === 'op-2' ? 200.00 : 150.00,
             datosPorFecha: JSON.parse(JSON.stringify(fallback))
@@ -5306,22 +5149,27 @@
       }
 
       function iniciarSesionSeleccionada() {
-        const opId = document.getElementById('select-operador-existente')?.value || 'op-1';
-        const pin = document.getElementById('input-pin-sesion')?.value.trim();
-        const operador = state.operadores.find(o => o.id === opId);
+        try {
+          const opId = document.getElementById('select-operador-existente')?.value || 'op-1';
+          const pin = document.getElementById('input-pin-sesion')?.value.trim();
+          const operador = state.operadores.find(o => o.id === opId);
 
-        if (!operador) {
-          mostrarToast("Operador no válido. Selecciona a Alexander Vivar o Luz Rodriguez.", "warning");
-          return;
+          if (!operador) {
+            mostrarToast("Operador no válido. Selecciona a Alexander Vivar o Luz Rodriguez.", "warning");
+            return;
+          }
+
+          if (pin !== '1234') {
+            mostrarToast("PIN incorrecto. El PIN configurado para este operador es 1234.", "error");
+            return;
+          }
+
+          cambiarSesionOperador(opId);
+        } catch (e) {
+          console.error("Error al iniciar sesión:", e);
+        } finally {
+          closeModal('modal-sesion');
         }
-
-        if (pin !== '1234') {
-          mostrarToast("PIN incorrecto. El PIN configurado para este operador es 1234.", "error");
-          return;
-        }
-
-        cambiarSesionOperador(opId);
-        closeModal('modal-sesion');
       }
 
       function cerrarSesion() {
@@ -5366,157 +5214,70 @@
 
       function getDashboardPeriodData() {
         const isHistorico = state.dashboardPeriodo === 'historico';
-        const isLuz = state.operadorActivo?.id === 'op-2';
+        const hoy = new Date();
+        const diasMap = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 0: 'Domingo' };
+        const diaHoyNombre = diasMap[hoy.getDay()];
 
-        if (isHistorico) {
-          // =========================================================
-          // CONSOLIDADO HISTÓRICO TOTAL - EMPRESA BILUZ INFINITE SERVICES S.A.C.
-          // Acumulado multi-mes consolidado de todas las operaciones históricas
-          // =========================================================
-          const baseHistoricoDias = [
-            { dia: 'Lunes', diaCorto: 'Lun', total: 27850.00, count: 114 },
-            { dia: 'Martes', diaCorto: 'Mar', total: 34120.00, count: 138 },
-            { dia: 'Miércoles', diaCorto: 'Mié', total: 42680.00, count: 172 },
-            { dia: 'Jueves', diaCorto: 'Jue', total: 33450.00, count: 132 },
-            { dia: 'Viernes', diaCorto: 'Vie', total: 53900.00, count: 215 },
-            { dia: 'Sábado', diaCorto: 'Sáb', total: 20450.00, count: 85 },
-            { dia: 'Domingo', diaCorto: 'Dom', total: 8850.00, count: 38 }
-          ];
+        const diasSemana = [
+          { dia: 'Lunes', diaCorto: 'Lun', total: 0, count: 0 },
+          { dia: 'Martes', diaCorto: 'Mar', total: 0, count: 0 },
+          { dia: 'Miércoles', diaCorto: 'Mié', total: 0, count: 0 },
+          { dia: 'Jueves', diaCorto: 'Jue', total: 0, count: 0 },
+          { dia: 'Viernes', diaCorto: 'Vie', total: 0, count: 0 },
+          { dia: 'Sábado', diaCorto: 'Sáb', total: 0, count: 0 },
+          { dia: 'Domingo', diaCorto: 'Dom', total: 0, count: 0 }
+        ];
 
-          // Integrar operaciones vivas en el estado al acumulado histórico
-          const hoy = new Date();
-          const diasMap = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 0: 'Domingo' };
-          const diaHoyNombre = diasMap[hoy.getDay()];
+        const metodosMap = {
+          'Transferencia': { metodo: 'Transferencia', monto: 0, count: 0, color: '#3b82f6' },
+          'Yape': { metodo: 'Yape', monto: 0, count: 0, color: '#8b5cf6' },
+          'Efectivo': { metodo: 'Efectivo', monto: 0, count: 0, color: '#10b981' },
+          'Plin': { metodo: 'Plin', monto: 0, count: 0, color: '#06b6d4' },
+          'Tarjeta': { metodo: 'Tarjeta', monto: 0, count: 0, color: '#f59e0b' }
+        };
 
-          let extraHoy = 0;
-          let countHoy = 0;
-          if (state.movimientos && state.movimientos.length > 0) {
-            extraHoy = state.movimientos.filter(m => m.tipo === 'ingreso').reduce((acc, m) => acc + (parseFloat(m.monto) || 0), 0);
-            countHoy = state.movimientos.filter(m => m.tipo === 'ingreso').length;
-          }
+        // Recorrer todas las operaciones registradas dinámicamente en el estado
+        const diasObj = state.datosPorFecha || {};
+        for (const fKey in diasObj) {
+          const diaEntry = diasObj[fKey];
+          if (diaEntry && diaEntry.movimientos && Array.isArray(diaEntry.movimientos)) {
+            const fechaD = new Date(fKey + 'T12:00:00');
+            const dNombre = diasMap[fechaD.getDay()];
+            const diaItem = diasSemana.find(d => d.dia === dNombre);
 
-          const datosBarras = baseHistoricoDias.map(item => {
-            if (item.dia === diaHoyNombre && extraHoy > 0) {
-              return {
-                ...item,
-                total: item.total + extraHoy,
-                count: item.count + countHoy,
-                isToday: true
-              };
-            }
-            return item;
-          });
-
-          // Distribución histórica consolidada de métodos de pago de BILUZ
-          const metodosMap = {
-            'Transferencia': { metodo: 'Transferencia', monto: 76800.00, count: 260, color: '#3b82f6' },
-            'Yape': { metodo: 'Yape', monto: 69500.00, count: 310, color: '#8b5cf6' },
-            'Efectivo': { metodo: 'Efectivo', monto: 46200.00, count: 198, color: '#10b981' },
-            'Plin': { metodo: 'Plin', monto: 20400.00, count: 92, color: '#06b6d4' },
-            'Tarjeta': { metodo: 'Tarjeta', monto: 8400.00, count: 34, color: '#f59e0b' }
-          };
-
-          if (state.movimientos && state.movimientos.length > 0) {
-            state.movimientos.forEach(m => {
-              if (m.tipo === 'ingreso' && m.metodo) {
-                const metodoNorm = metodosMap[m.metodo] ? m.metodo : (m.metodo.startsWith('Otros') ? 'Tarjeta' : 'Efectivo');
-                if (metodosMap[metodoNorm]) {
-                  metodosMap[metodoNorm].monto += (parseFloat(m.monto) || 0);
-                  metodosMap[metodoNorm].count += 1;
+            diaEntry.movimientos.forEach(m => {
+              if (m.tipo === 'ingreso' && m.monto) {
+                const montoVal = parseFloat(m.monto) || 0;
+                if (diaItem) {
+                  diaItem.total += montoVal;
+                  diaItem.count += 1;
+                }
+                const metodoKey = m.metodo?.startsWith('Otros') ? 'Tarjeta' : (m.metodo || 'Efectivo');
+                if (metodosMap[metodoKey]) {
+                  metodosMap[metodoKey].monto += montoVal;
+                  metodosMap[metodoKey].count += 1;
+                } else {
+                  metodosMap['Efectivo'].monto += montoVal;
+                  metodosMap['Efectivo'].count += 1;
                 }
               }
             });
           }
-
-          const dataArray = Object.values(metodosMap);
-          const montoTotal = dataArray.reduce((sum, d) => sum + d.monto, 0);
-          const datosMetodos = dataArray.map(d => ({
-            ...d,
-            porcentaje: montoTotal > 0 ? (d.monto / montoTotal) * 100 : 0
-          }));
-
-          return { datosBarras, datosMetodos, esHistorico: true };
-        } else {
-          // =========================================================
-          // SEMANA ACTUAL - ÚLTIMOS 7 DÍAS
-          // Datos diferenciados de los últimos 7 días de operación
-          // =========================================================
-          const diasSemana = isLuz ? [
-            { dia: 'Lunes', diaCorto: 'Lun', total: 1720.00, count: 7 },
-            { dia: 'Martes', diaCorto: 'Mar', total: 2180.00, count: 9 },
-            { dia: 'Miércoles', diaCorto: 'Mié', total: 2790.00, count: 12 },
-            { dia: 'Jueves', diaCorto: 'Jue', total: 2100.00, count: 8 },
-            { dia: 'Viernes', diaCorto: 'Vie', total: 3450.00, count: 15 },
-            { dia: 'Sábado', diaCorto: 'Sáb', total: 1280.00, count: 6 },
-            { dia: 'Domingo', diaCorto: 'Dom', total: 510.00, count: 3 }
-          ] : [
-            { dia: 'Lunes', diaCorto: 'Lun', total: 1480.00, count: 6 },
-            { dia: 'Martes', diaCorto: 'Mar', total: 1920.00, count: 8 },
-            { dia: 'Miércoles', diaCorto: 'Mié', total: 2540.00, count: 11 },
-            { dia: 'Jueves', diaCorto: 'Jue', total: 1850.00, count: 7 },
-            { dia: 'Viernes', diaCorto: 'Vie', total: 3120.00, count: 14 },
-            { dia: 'Sábado', diaCorto: 'Sáb', total: 1040.00, count: 5 },
-            { dia: 'Domingo', diaCorto: 'Dom', total: 420.00, count: 2 }
-          ];
-
-          const hoy = new Date();
-          const diasMap = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 0: 'Domingo' };
-          const diaHoyNombre = diasMap[hoy.getDay()];
-
-          let extraHoy = 0;
-          let countHoy = 0;
-          if (state.movimientos && state.movimientos.length > 0) {
-            extraHoy = state.movimientos.filter(m => m.tipo === 'ingreso').reduce((acc, m) => acc + (parseFloat(m.monto) || 0), 0);
-            countHoy = state.movimientos.filter(m => m.tipo === 'ingreso').length;
-          }
-
-          const datosBarras = diasSemana.map(item => {
-            if (item.dia === diaHoyNombre && extraHoy > 0) {
-              return {
-                ...item,
-                total: Math.max(item.total, extraHoy),
-                count: Math.max(item.count, countHoy),
-                isToday: true
-              };
-            }
-            return item;
-          });
-
-          const metodosMap = isLuz ? {
-            'Yape': { metodo: 'Yape', monto: 3820.00, count: 18, color: '#8b5cf6' },
-            'Plin': { metodo: 'Plin', monto: 2150.00, count: 10, color: '#06b6d4' },
-            'Efectivo': { metodo: 'Efectivo', monto: 3410.00, count: 15, color: '#10b981' },
-            'Transferencia': { metodo: 'Transferencia', monto: 4260.00, count: 11, color: '#3b82f6' },
-            'Tarjeta': { metodo: 'Tarjeta', monto: 920.00, count: 5, color: '#f59e0b' }
-          } : {
-            'Yape': { metodo: 'Yape', monto: 3280.00, count: 16, color: '#8b5cf6' },
-            'Plin': { metodo: 'Plin', monto: 1640.00, count: 8, color: '#06b6d4' },
-            'Efectivo': { metodo: 'Efectivo', monto: 2850.00, count: 13, color: '#10b981' },
-            'Transferencia': { metodo: 'Transferencia', monto: 3920.00, count: 9, color: '#3b82f6' },
-            'Tarjeta': { metodo: 'Tarjeta', monto: 680.00, count: 4, color: '#f59e0b' }
-          };
-
-          if (state.movimientos && state.movimientos.length > 0) {
-            state.movimientos.forEach(m => {
-              if (m.tipo === 'ingreso' && m.metodo) {
-                const metodoNorm = metodosMap[m.metodo] ? m.metodo : (m.metodo.startsWith('Otros') ? 'Tarjeta' : 'Efectivo');
-                if (metodosMap[metodoNorm]) {
-                  metodosMap[metodoNorm].monto += (parseFloat(m.monto) || 0);
-                  metodosMap[metodoNorm].count += 1;
-                }
-              }
-            });
-          }
-
-          const dataArray = Object.values(metodosMap);
-          const montoTotal = dataArray.reduce((sum, d) => sum + d.monto, 0);
-          const datosMetodos = dataArray.map(d => ({
-            ...d,
-            porcentaje: montoTotal > 0 ? (d.monto / montoTotal) * 100 : 0
-          }));
-
-          return { datosBarras, datosMetodos, esHistorico: false };
         }
+
+        const datosBarras = diasSemana.map(item => ({
+          ...item,
+          isToday: item.dia === diaHoyNombre
+        }));
+
+        const dataArray = Object.values(metodosMap);
+        const montoTotal = dataArray.reduce((sum, d) => sum + d.monto, 0);
+        const datosMetodos = dataArray.map(d => ({
+          ...d,
+          porcentaje: montoTotal > 0 ? (d.monto / montoTotal) * 100 : 0
+        }));
+
+        return { datosBarras, datosMetodos, esHistorico: isHistorico };
       }
 
       function getWeeklyDataForD3() {
@@ -7717,7 +7478,7 @@ _¡Gracias por confiar en BILUZ!_`;
         }
 
         // Si el clic fue en el botón de procesar cobro, cambio de operador o dentro de un modal, no deseleccionar para permitir que se ejecute la acción
-        if (e.target.closest('#btn-submit-cobro') || e.target.closest('#modal-ticket') || e.target.closest('#modal-nuevo-cliente') || e.target.closest('#modal-sesion') || e.target.closest('#modal-detalles-servicio') || e.target.closest('#header-btn-cambiar-operador') || e.target.closest('#sidebar-btn-cambiar-rapido')) {
+        if (e.target.closest('#btn-submit-cobro') || e.target.closest('#modal-ticket') || e.target.closest('#modal-nuevo-cliente') || e.target.closest('#modal-directorio-clientes') || e.target.closest('#modal-sesion') || e.target.closest('#modal-detalles-servicio') || e.target.closest('#header-btn-cambiar-operador') || e.target.closest('#sidebar-btn-cambiar-rapido')) {
           return;
         }
 
@@ -7788,6 +7549,11 @@ _¡Gracias por confiar en BILUZ!_`;
 
         // Inicializar selector y validaciones del campo de documento DNI/RUC en ventanilla
         setTipoDocDirecto('DNI', false);
+
+        // Actualizar contador del directorio de clientes
+        if (typeof actualizarContadorDirectorioClientes === 'function') {
+          actualizarContadorDirectorioClientes();
+        }
 
         // Mostrar Inicio de Sesión / Apertura de Turno con fondo desenfocado al abrir la aplicación
         abrirModalSesion(true);
