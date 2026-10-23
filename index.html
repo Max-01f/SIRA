@@ -3663,31 +3663,6 @@
       }
 
       // -------------------------------------------------------------
-      // -------------------------------------------------------------
-      // MODO LOCAL INDEPENDIENTE (Supabase Cloud y Vercel Desvinculados)
-      // -------------------------------------------------------------
-      const SUPABASE_CONFIG = {
-        desvinculado: true,
-        url: "",
-        anonKey: ""
-      };
-
-      let supabaseClient = null;
-      let supabaseConectado = false;
-
-      function setSupabaseBadge(estado, texto) {
-        const dot = document.getElementById('supabase-status-dot');
-        const txt = document.getElementById('supabase-status-text');
-        const badge = document.getElementById('supabase-status-badge');
-        if (!dot || !badge) return;
-
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 shadow-xs shadow-amber-400/50";
-        if (txt) txt.className = "font-medium text-amber-300";
-        badge.className = "px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-400 border border-amber-500/30 font-semibold text-[9px]";
-        badge.innerText = texto || "Modo Local";
-      }
-
-      // -------------------------------------------------------------
       // CONFIGURACIÓN OFICIAL DEL TICKET DE PAGO (EDITABLE EN CONFIGURACIÓN)
       // -------------------------------------------------------------
       const DEFAULT_TICKET_CONFIG = {
@@ -4076,17 +4051,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       function obtenerSupabaseConfig() {
         const localUrl = localStorage.getItem('sira_supabase_url');
         const localKey = localStorage.getItem('sira_supabase_anon_key');
-        let envUrl = '';
-        let envKey = '';
-        try {
-          if (typeof import.meta !== 'undefined' && import.meta.env) {
-            envUrl = import.meta.env.VITE_SUPABASE_URL || '';
-            envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
-          }
-        } catch(e) {}
 
-        const finalUrl = localUrl !== null ? localUrl : (envUrl || SUPABASE_DEFAULT_URL);
-        const finalKey = localKey !== null ? localKey : (envKey || SUPABASE_DEFAULT_ANON_KEY);
+        const finalUrl = localUrl !== null ? localUrl : SUPABASE_DEFAULT_URL;
+        const finalKey = localKey !== null ? localKey : SUPABASE_DEFAULT_ANON_KEY;
 
         return {
           url: finalUrl,
