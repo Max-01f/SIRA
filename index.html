@@ -4070,9 +4070,12 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.clientes;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.clientes_externos;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
+      const SUPABASE_DEFAULT_URL = "https://zjhnbwmkfsilckngtwpw.supabase.co";
+      const SUPABASE_DEFAULT_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqaG5id21rZnNpbGNrbmd0d3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MzIxMzMsImV4cCI6MjEwODMwODEzM30.hL2-V32P1RUhGYhUJDTgsWh-j37uK1rvJkbOurjPu-M";
+
       function obtenerSupabaseConfig() {
-        const localUrl = localStorage.getItem('sira_supabase_url') || '';
-        const localKey = localStorage.getItem('sira_supabase_anon_key') || '';
+        const localUrl = localStorage.getItem('sira_supabase_url');
+        const localKey = localStorage.getItem('sira_supabase_anon_key');
         let envUrl = '';
         let envKey = '';
         try {
@@ -4082,9 +4085,12 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
         } catch(e) {}
 
+        const finalUrl = localUrl !== null ? localUrl : (envUrl || SUPABASE_DEFAULT_URL);
+        const finalKey = localKey !== null ? localKey : (envKey || SUPABASE_DEFAULT_ANON_KEY);
+
         return {
-          url: localUrl || envUrl || '',
-          anonKey: localKey || envKey || ''
+          url: finalUrl,
+          anonKey: finalKey
         };
       }
 
