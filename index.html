@@ -155,7 +155,10 @@
     </style>
   </head>
 
-  <body class="h-full bg-slate-100 text-slate-800 font-sans antialiased overflow-hidden flex flex-col md:flex-row">
+  <body class="h-full bg-slate-100 text-slate-800 font-sans antialiased overflow-hidden flex flex-col md:flex-row select-none">
+
+    <!-- CONTENEDOR PRINCIPAL DEL SISTEMA (VISIBLE TRAS AUTENTICARSE) -->
+    <div id="app-layout" class="flex-1 flex flex-col md:flex-row h-full w-full overflow-hidden hidden">
 
     <!-- SIDEBAR -->
     <aside id="sidebar" class="w-full md:w-72 bg-[#0B0F19] text-slate-300 flex-shrink-0 flex flex-col justify-between border-r border-slate-800/80 z-30 transition-transform duration-300">
@@ -361,19 +364,7 @@
             </div>
           </div>
 
-          <!-- Indicador de Estado de Conexión en la Nube (Supabase / Offline) -->
-          <div 
-            id="supabase-status-container" 
-            onclick="switchView('configuracion')" 
-            class="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer shadow-2xs group" 
-            title="Estado de la base de datos (Clic para configurar)"
-          >
-            <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="supabase-status-text" class="text-[11px] font-bold text-slate-600 hidden lg:inline">Modo Local</span>
-            <span id="supabase-status-badge" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-300 font-semibold text-[9px]">Offline</span>
-          </div>
-
-          <div class="h-8 w-[1px] bg-slate-200 hidden sm:block"></div>
+          <!-- Indicador de base de datos ocultado según requerimiento corporativo -->
 
           <!-- Control de Sesión de Operador en Cabecera con Menú Desplegable -->
           <div class="relative">
@@ -2002,8 +1993,11 @@
                   <input 
                     type="text" 
                     id="cfg-empresa-ruc" 
+                    inputmode="numeric"
+                    pattern="[0-9]*"
                     maxlength="11"
-                    oninput="actualizarLiveTicketPreview()"
+                    onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+                    oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11); actualizarLiveTicketPreview();"
                     placeholder="20611276428" 
                     class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono font-bold"
                   />
@@ -2038,8 +2032,12 @@
                   <input 
                     type="text" 
                     id="cfg-empresa-telefono" 
-                    oninput="actualizarLiveTicketPreview()"
-                    placeholder="974 595 154" 
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="9"
+                    onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+                    oninput="this.value = this.value.replace(/\D/g, '').slice(0, 9); actualizarLiveTicketPreview();"
+                    placeholder="974595154" 
                     class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
                   />
                 </div>
@@ -2193,86 +2191,11 @@
 
           </div>
 
-          <!-- SECCIÓN: CONEXIÓN A BASE DE DATOS CLOUD (SUPABASE POSTGRESQL) -->
-          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-gray-200/80 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
-              <div>
-                <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2">
-                  <i class="fa-solid fa-cloud mr-1.5 text-emerald-600"></i> Base de Datos Cloud (Supabase PostgreSQL)
-                </div>
-                <h3 class="text-xl font-extrabold text-slate-900 tracking-tight">Conexión a Supabase Cloud</h3>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Sincroniza cobros, directorio de clientes, cierres de caja y clientes externos en tiempo real entre múltiples computadoras.</p>
-              </div>
-
-              <!-- Badge de estado de conexión en la nube -->
-              <div id="cfg-db-status-pill" class="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
-                <span class="w-2 h-2 rounded-full bg-amber-400 mr-2"></span>
-                <span>Modo Local (Offline)</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Project URL de Supabase</label>
-                <input 
-                  type="text" 
-                  id="cfg-supabase-url" 
-                  placeholder="https://xyzempresa.supabase.co" 
-                  class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
-                />
-                <p class="text-[10px] text-slate-400 mt-0.5">Encuéntrala en Supabase > Project Settings > API > Project URL.</p>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">anon / public API Key</label>
-                <div class="relative">
-                  <input 
-                    type="password" 
-                    id="cfg-supabase-anon-key" 
-                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." 
-                    class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono pr-10"
-                  />
-                  <button type="button" onclick="toggleVisibilidadAnonKey()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
-                    <i id="icon-toggle-anon-key" class="fa-solid fa-eye text-xs"></i>
-                  </button>
-                </div>
-                <p class="text-[10px] text-slate-400 mt-0.5">Encuéntrala en Supabase > Project Settings > API > Project API Keys (anon / public).</p>
-              </div>
-            </div>
-
-            <!-- Botones de Acción de BD -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <button 
-                  type="button" 
-                  onclick="guardarYProbarConexionSupabase()" 
-                  class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-2xl transition shadow-md hover:shadow-emerald-900/20 active:scale-95 cursor-pointer flex items-center space-x-2"
-                >
-                  <i class="fa-solid fa-plug text-white text-xs"></i>
-                  <span>Guardar y Conectar Base de Datos</span>
-                </button>
-                
-                <button 
-                  type="button" 
-                  onclick="desconectarSupabase()" 
-                  class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-2xl transition cursor-pointer"
-                >
-                  Desconectar (Modo Local)
-                </button>
-              </div>
-
-              <button 
-                type="button" 
-                onclick="abrirModalSqlSupabase()" 
-                class="px-4 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-bold rounded-2xl transition flex items-center space-x-2 cursor-pointer shadow-2xs"
-              >
-                <i class="fa-solid fa-database text-cyan-600 text-xs"></i>
-                <span>Ver Script SQL para Supabase</span>
-              </button>
-            </div>
-          </div>
-
-        </section>
+          <!-- Conexión a Supabase gestionada internamente -->
+          </section>
+      </main>
+    </div>
+    <!-- FIN APP-LAYOUT -->
 
     <!-- ============================================================= -->
     <!-- MODAL 1: NUEVO CLIENTE (SOLO NOMBRE O CON DNI/RUC OPCIONAL)     -->
@@ -2355,8 +2278,12 @@
             <input 
               type="text" 
               id="modal-doc" 
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="11"
+              onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+              oninput="this.value = this.value.replace(/\D/g, '').slice(0, this.maxLength || 11);"
               placeholder="Opcional (Dejar en blanco si es cliente solo por nombre)" 
-              maxlength="11" 
               class="w-full px-4 py-2.5 text-xs bg-gray-50 text-slate-900 font-mono border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-500 transition shadow-xs" 
             />
           </div>
@@ -2368,7 +2295,12 @@
               <input 
                 type="tel" 
                 id="modal-telefono" 
-                placeholder="Ej. 987654321" 
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="9"
+                onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 9);"
+                placeholder="Ej. 987654321 (9 dígitos)" 
                 class="w-full px-4 py-2.5 text-xs bg-gray-50 text-slate-900 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-400 transition shadow-xs" 
               />
             </div>
@@ -2860,8 +2792,12 @@
                 <input 
                   type="text" 
                   id="ext-cli-ruc" 
+                  inputmode="numeric"
+                  pattern="[0-9]*"
                   maxlength="11"
-                  placeholder="20..." 
+                  onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11);"
+                  placeholder="20... (11 dígitos)" 
                   autocomplete="off"
                   class="w-full pl-3.5 pr-11 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-mono font-bold"
                 />
@@ -2950,7 +2886,12 @@
                 <input 
                   type="text" 
                   id="ext-cli-telefono" 
-                  placeholder="Ej: 974595154 / 993443124 / +51 987654321" 
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="9"
+                  onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 9);"
+                  placeholder="9 dígitos (Ej: 974595154)" 
                   class="w-full pl-9 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
@@ -3368,7 +3309,7 @@
               <span>Documento (DNI / RUC)</span>
               <span class="text-[11px] text-slate-400 font-normal">Opcional si es cliente por nombre</span>
             </label>
-            <input type="text" id="edit-doc" placeholder="Sin Documento / DNI / RUC" class="w-full px-4 py-2.5 text-xs bg-gray-50 text-slate-900 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-cyan-400 transition shadow-xs" />
+            <input type="text" id="edit-doc" inputmode="numeric" pattern="[0-9]*" maxlength="11" onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11);" placeholder="Sin Documento / DNI (8) / RUC (11)" class="w-full px-4 py-2.5 text-xs bg-gray-50 text-slate-900 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-cyan-400 transition shadow-xs font-mono" />
           </div>
 
           <div>
@@ -3409,7 +3350,8 @@
     <!-- ============================================================= -->
     <!-- PORTAL DE INICIO DE SESIÓN A PANTALLA COMPLETA (BILUZ SIRA)   -->
     <!-- ============================================================= -->
-    <div id="modal-sesion" class="fixed inset-0 z-50 w-screen h-screen min-h-screen bg-[#0B0F19] flex flex-col md:flex-row overflow-y-auto md:overflow-hidden select-none">
+    <!-- PÁGINA INDEPENDIENTE DE INICIO DE SESIÓN A PANTALLA COMPLETA (SIRA BILUZ) -->
+    <div id="view-login" class="fixed inset-0 z-50 w-screen h-screen min-h-screen bg-[#0B0F19] flex flex-col md:flex-row overflow-y-auto md:overflow-hidden select-none">
       
       <!-- PANEL IZQUIERDO: FORMULARIO DE ACCESO Y OPERADORES (PANTALLA COMPLETA) -->
       <div class="w-full md:w-[50%] lg:w-[48%] xl:w-[45%] h-full min-h-screen md:min-h-0 bg-white p-6 sm:p-10 md:p-12 lg:p-14 flex flex-col justify-between overflow-y-auto relative z-10 shadow-2xl md:shadow-none">
@@ -3627,9 +3569,12 @@
     <!-- Script de prevención de destello: Si ya hay sesión activa persistida, ocultar inmediatamente antes de renderizar -->
     <script>
       try {
-        if (localStorage.getItem('sira_caja_sesion_activa')) {
-          var modalEl = document.getElementById('modal-sesion');
-          if (modalEl) modalEl.classList.add('hidden');
+        // Solo restaurar vista automáticamente si la sesión está explícitamente iniciada en esta pestaña/sesión
+        if (localStorage.getItem('sira_caja_sesion_activa') && sessionStorage.getItem('sira_sesion_iniciada') === 'true') {
+          var loginEl = document.getElementById('view-login') || document.getElementById('modal-sesion');
+          if (loginEl) loginEl.classList.add('hidden');
+          var appEl = document.getElementById('app-layout');
+          if (appEl) appEl.classList.remove('hidden');
         }
       } catch(e) {}
     </script>
@@ -3802,9 +3747,9 @@
       function confirmarCerrarSesionApp() {
         const nombreOp = state.operadorActivo?.nombre || 'operador';
         mostrarConfirmacionApp({
-          titulo: "¿Cerrar Sesión de Caja?",
-          mensaje: `Se cerrará el turno actual de ${nombreOp}. Para volver a ingresar se solicitará el PIN autorizado.`,
-          botonTexto: "Cerrar Sesión",
+          titulo: "¿Cerrar Sesión?",
+          mensaje: `¿Deseas cerrar la sesión de ${nombreOp}? Volverás a la pantalla de acceso del sistema.`,
+          botonTexto: "Sí, Cerrar Sesión",
           botonClase: "flex-1 py-2.5 px-4 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-md active:scale-95 cursor-pointer",
           icono: "fa-solid fa-arrow-right-from-bracket",
           onConfirm: () => {
@@ -4763,6 +4708,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       // NAVEGACIÓN ENTRE VISTAS DINÁMICAS Y ENRUTAMIENTO SPA (URL)
       // -------------------------------------------------------------
       const ROUTES = {
+        'login': '/login',
         'recepcion': '/recepcion',
         'cierre': '/cierre',
         'dashboard': '/panel-control',
@@ -4776,6 +4722,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         const hash = (window.location.hash || '').toLowerCase();
         const combined = path + ' ' + hash;
 
+        if (combined.includes('login') || combined.includes('sesion')) return 'login';
         if (combined.includes('cierre')) return 'cierre';
         if (combined.includes('dashboard') || combined.includes('panel-control') || combined.includes('analitica')) return 'dashboard';
         if (combined.includes('externo') || combined.includes('clave-sol') || combined.includes('sol')) return 'clientes-externos';
@@ -4785,6 +4732,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       }
 
       function switchView(viewName, updateUrl = true) {
+        if (viewName === 'login') {
+          abrirModalSesion(true);
+          return;
+        }
         state.currentView = viewName;
         const viewRecepcion = document.getElementById('view-recepcion');
         const viewCierre = document.getElementById('view-cierre');
@@ -5544,7 +5495,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
       function seleccionarClienteYIrVentanilla(key, doc, nombre) {
         seleccionarClienteDesdeDirectorio(key, doc, nombre);
-        switchView('recepcion');
+        switchView('recepcion', true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const inputNombre = document.getElementById('input-cliente-nombre');
+        if (inputNombre) {
+          inputNombre.classList.add('ring-2', 'ring-cyan-400');
+          setTimeout(() => inputNombre.classList.remove('ring-2', 'ring-cyan-400'), 1500);
+        }
         mostrarToast(`Cliente "${nombre}" cargado en Ventanilla.`, "success");
       }
       window.seleccionarClienteYIrVentanilla = seleccionarClienteYIrVentanilla;
@@ -5560,10 +5517,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       window.filtrarDirectorioClientes = filtrarDirectorioClientes;
 
       function seleccionarClienteDesdeDirectorio(key, doc, nombre) {
-        let c = state.clientesDemo[key];
-        if (!c && doc && doc !== 'Sin Documento') c = state.clientesDemo[doc];
-        if (!c && nombre) c = state.clientesDemo[nombre];
-        if (!c) {
+        let c = state.clientesDemo ? state.clientesDemo[key] : null;
+        if (!c && doc && doc !== 'Sin Documento' && state.clientesDemo) c = state.clientesDemo[doc];
+        if (!c && nombre && state.clientesDemo) c = state.clientesDemo[nombre];
+        if (!c && state.clientesDemo) {
           for (const k in state.clientesDemo) {
             const item = state.clientesDemo[k];
             if ((doc && item.doc === doc && doc !== 'Sin Documento') || (nombre && item.nombre === nombre)) {
@@ -5573,11 +5530,17 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
         }
 
-        if (c) {
-          seleccionarClienteObj(c);
-          closeModal('modal-directorio-clientes');
-          mostrarToast(`Cliente "${c.nombre}" asignado a ventanilla.`, 'success');
+        if (!c) {
+          c = {
+            nombre: nombre || 'Cliente Registrado',
+            doc: (doc && doc !== 'Sin Documento') ? doc : '',
+            tipo: 'Cliente Presencial'
+          };
         }
+
+        seleccionarClienteObj(c);
+        closeModal('modal-directorio-clientes');
+        mostrarToast(`Cliente "${c.nombre}" asignado a ventanilla.`, 'success');
       }
       window.seleccionarClienteDesdeDirectorio = seleccionarClienteDesdeDirectorio;
 
@@ -6790,11 +6753,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       // EDICIÓN Y MODIFICACIÓN DE MOVIMIENTOS EN CIERRE DE CAJA
       // -------------------------------------------------------------
       function abrirModalEditar(id, tipoRaw) {
-        if (!isCajaAbierta(state.fechaSeleccionada)) {
-          mostrarToast("La caja se encuentra cerrada para esta fecha. No se pueden modificar movimientos en un turno archivado.", "warning");
-          return;
-        }
-
         document.getElementById('edit-movimiento-id').value = id;
         document.getElementById('edit-movimiento-tipo').value = tipoRaw;
         document.getElementById('modal-edit-id-badge').innerText = id;
@@ -6804,56 +6762,73 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         const wrapperDoc = document.getElementById('wrapper-edit-doc');
 
         if (tipoRaw === 'ingreso') {
-          const item = state.movimientos.find(m => m.id === id);
-          if (!item) return;
-          labelCliente.innerText = "Cliente / Razón Social";
-          labelServicio.innerText = "Servicio o Concepto";
-          wrapperDoc.classList.remove('hidden');
+          const item = (state.movimientos || []).find(m => String(m.id) === String(id)) || (state.movimientos || [])[id];
+          if (!item) {
+            mostrarToast("No se encontró el registro seleccionado para editar.", "warning");
+            return;
+          }
+          if (labelCliente) labelCliente.innerText = "Cliente / Razón Social";
+          if (labelServicio) labelServicio.innerText = "Servicio o Concepto";
+          if (wrapperDoc) wrapperDoc.classList.remove('hidden');
 
-          document.getElementById('edit-hora').value = item.hora;
-          document.getElementById('edit-monto').value = item.monto.toFixed(2);
-          document.getElementById('edit-cliente-o-motivo').value = item.cliente;
-          document.getElementById('edit-doc').value = item.doc || '';
-          document.getElementById('edit-servicio-o-cat').value = item.servicio;
+          const elHora = document.getElementById('edit-hora');
+          const elMonto = document.getElementById('edit-monto');
+          const elCli = document.getElementById('edit-cliente-o-motivo');
+          const elDoc = document.getElementById('edit-doc');
+          const elServ = document.getElementById('edit-servicio-o-cat');
+          const selMetodo = document.getElementById('edit-metodo');
+
+          if (elHora) elHora.value = item.hora || '';
+          if (elMonto) elMonto.value = (parseFloat(item.monto) || 0).toFixed(2);
+          if (elCli) elCli.value = item.cliente || '';
+          if (elDoc) elDoc.value = (item.doc && item.doc !== 'Sin Documento') ? item.doc : '';
+          if (elServ) elServ.value = item.servicio || '';
           
-          const selMetodo = document.getElementById('edit-metodo');
-          const esMetodoStandard = ['Efectivo', 'Yape', 'Plin', 'Transferencia'].includes(item.metodo);
-          selMetodo.value = esMetodoStandard ? item.metodo : 'Otros';
+          if (selMetodo) {
+            const esMetodoStandard = ['Efectivo', 'Yape', 'Plin', 'Transferencia'].includes(item.metodo);
+            selMetodo.value = esMetodoStandard ? item.metodo : 'Otros';
+          }
         } else {
-          const item = state.gastos.find(g => g.id === id);
-          if (!item) return;
-          labelCliente.innerText = "Motivo / Beneficiario del Gasto";
-          labelServicio.innerText = "Categoría del Gasto";
-          wrapperDoc.classList.add('hidden');
+          const item = (state.gastos || []).find(g => String(g.id) === String(id)) || (state.gastos || [])[id];
+          if (!item) {
+            mostrarToast("No se encontró el gasto seleccionado para editar.", "warning");
+            return;
+          }
+          if (labelCliente) labelCliente.innerText = "Motivo / Beneficiario del Gasto";
+          if (labelServicio) labelServicio.innerText = "Categoría del Gasto";
+          if (wrapperDoc) wrapperDoc.classList.add('hidden');
 
-          document.getElementById('edit-hora').value = item.hora;
-          document.getElementById('edit-monto').value = item.monto.toFixed(2);
-          document.getElementById('edit-cliente-o-motivo').value = item.motivo;
-          document.getElementById('edit-servicio-o-cat').value = item.categoria;
-
+          const elHora = document.getElementById('edit-hora');
+          const elMonto = document.getElementById('edit-monto');
+          const elCli = document.getElementById('edit-cliente-o-motivo');
+          const elServ = document.getElementById('edit-servicio-o-cat');
           const selMetodo = document.getElementById('edit-metodo');
-          const esMedioStandard = ['Efectivo', 'Yape', 'Plin', 'Transferencia'].includes(item.medio);
-          selMetodo.value = esMedioStandard ? item.medio : 'Otros';
+
+          if (elHora) elHora.value = item.hora || '';
+          if (elMonto) elMonto.value = (parseFloat(item.monto) || 0).toFixed(2);
+          if (elCli) elCli.value = item.motivo || '';
+          if (elServ) elServ.value = item.categoria || 'Operativo';
+
+          if (selMetodo) {
+            const esMedioStandard = ['Efectivo', 'Yape', 'Plin', 'Transferencia'].includes(item.medio);
+            selMetodo.value = esMedioStandard ? item.medio : 'Otros';
+          }
         }
 
-        document.getElementById('modal-editar-movimiento').classList.remove('hidden');
+        const modal = document.getElementById('modal-editar-movimiento');
+        if (modal) modal.classList.remove('hidden');
       }
+      window.abrirModalEditar = abrirModalEditar;
 
       function guardarEdicionMovimiento() {
-        if (!isCajaAbierta(state.fechaSeleccionada)) {
-          mostrarToast("No se pueden guardar cambios: la caja está cerrada para esta fecha.", "warning");
-          closeModal('modal-editar-movimiento');
-          return;
-        }
-
-        const id = document.getElementById('edit-movimiento-id').value;
-        const tipoRaw = document.getElementById('edit-movimiento-tipo').value;
-        const hora = document.getElementById('edit-hora').value.trim();
-        const monto = parseFloat(document.getElementById('edit-monto').value) || 0;
-        const clienteOMotivo = document.getElementById('edit-cliente-o-motivo').value.trim();
-        const doc = document.getElementById('edit-doc').value.trim();
-        const servicioOCat = document.getElementById('edit-servicio-o-cat').value.trim();
-        const metodo = document.getElementById('edit-metodo').value;
+        const id = document.getElementById('edit-movimiento-id')?.value;
+        const tipoRaw = document.getElementById('edit-movimiento-tipo')?.value;
+        const hora = document.getElementById('edit-hora')?.value.trim() || '';
+        const monto = parseFloat(document.getElementById('edit-monto')?.value) || 0;
+        const clienteOMotivo = document.getElementById('edit-cliente-o-motivo')?.value.trim() || '';
+        const doc = document.getElementById('edit-doc')?.value.trim() || '';
+        const servicioOCat = document.getElementById('edit-servicio-o-cat')?.value.trim() || '';
+        const metodo = document.getElementById('edit-metodo')?.value || 'Efectivo';
 
         if (monto <= 0) {
           mostrarToast("El monto debe ser mayor a 0", "warning");
@@ -6861,7 +6836,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }
 
         if (tipoRaw === 'ingreso') {
-          const item = state.movimientos.find(m => m.id === id);
+          const item = (state.movimientos || []).find(m => String(m.id) === String(id));
           if (item) {
             item.hora = hora;
             item.monto = monto;
@@ -6871,7 +6846,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             item.metodo = metodo;
           }
         } else {
-          const item = state.gastos.find(g => g.id === id);
+          const item = (state.gastos || []).find(g => String(g.id) === String(id));
           if (item) {
             item.hora = hora;
             item.monto = monto;
@@ -6892,28 +6867,29 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         guardarDatosOperadoresEnStorage();
 
         if (tipoRaw === 'ingreso') {
-          const item = state.movimientos.find(m => m.id === id);
+          const item = (state.movimientos || []).find(m => String(m.id) === String(id));
           if (item && typeof syncActualizarMovimientoSupabase === 'function') {
             syncActualizarMovimientoSupabase(item);
           }
         }
 
         actualizarCalculosCierre();
-        renderTablaCierre('todos');
-        renderTablaMovimientos();
-        renderDashboardCharts();
+        if (typeof renderTablaCierre === 'function') renderTablaCierre('todos');
+        if (typeof renderTablaMovimientos === 'function') renderTablaMovimientos();
+        if (typeof renderDashboardCharts === 'function') renderDashboardCharts();
         closeModal('modal-editar-movimiento');
-        mostrarToast(`Atención ${id} actualizada con éxito.`, "success");
+        mostrarToast(`Atención actualizada con éxito.`, "success");
       }
+      window.guardarEdicionMovimiento = guardarEdicionMovimiento;
 
       function eliminarMovimientoActual() {
-        const id = document.getElementById('edit-movimiento-id').value;
-        const tipoRaw = document.getElementById('edit-movimiento-tipo').value;
+        const id = document.getElementById('edit-movimiento-id')?.value;
+        const tipoRaw = document.getElementById('edit-movimiento-tipo')?.value;
 
         if (tipoRaw === 'ingreso') {
-          state.movimientos = state.movimientos.filter(m => m.id !== id);
+          state.movimientos = (state.movimientos || []).filter(m => String(m.id) !== String(id));
         } else {
-          state.gastos = state.gastos.filter(g => g.id !== id);
+          state.gastos = (state.gastos || []).filter(g => String(g.id) !== String(id));
         }
 
         if (state.datosPorFecha && state.datosPorFecha[state.fechaSeleccionada]) {
@@ -6937,12 +6913,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }
 
         actualizarCalculosCierre();
-        renderTablaCierre('todos');
-        renderTablaMovimientos();
-        renderDashboardCharts();
+        if (typeof renderTablaCierre === 'function') renderTablaCierre('todos');
+        if (typeof renderTablaMovimientos === 'function') renderTablaMovimientos();
+        if (typeof renderDashboardCharts === 'function') renderDashboardCharts();
         closeModal('modal-editar-movimiento');
-        mostrarToast(`Registro ${id} eliminado del arqueo.`, "info");
+        mostrarToast(`Registro eliminado del arqueo.`, "info");
       }
+      window.eliminarMovimientoActual = eliminarMovimientoActual;
 
       // -------------------------------------------------------------
       // SISTEMA DE SESIÓN DE OPERADOR (EXCLUSIVO ALEXANDER VIVAR Y LUZ RODRIGUEZ)
@@ -7012,24 +6989,27 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           mostrarToast("Debes seleccionar tu operador e ingresar tu PIN numérico para acceder.", "warning");
           return;
         }
-        closeModal('modal-sesion');
+        closeModal('view-login');
       }
 
       function abrirModalSesion(isInitial = false) {
+        state.sesionIniciada = false;
+
+        // Ocultar completamente el layout del sistema
+        const appLayout = document.getElementById('app-layout');
+        if (appLayout) appLayout.classList.add('hidden');
+
+        // Mostrar portal independiente de inicio de sesión
+        const loginView = document.getElementById('view-login') || document.getElementById('modal-sesion');
+        if (loginView) loginView.classList.remove('hidden');
+
         const op = state.operadorActivo || state.operadores[0];
         
-        // Ficha de sesión activa y botón X
+        // Ocultar ficha de sesión activa y botón X en el login independiente
         const cardActiva = document.getElementById('sesion-activa-card');
         const btnCerrarX = document.getElementById('btn-cerrar-modal-sesion-x');
-        if (cardActiva) {
-          if (isInitial || !state.sesionIniciada) {
-            cardActiva.classList.add('hidden');
-            if (btnCerrarX) btnCerrarX.classList.add('hidden');
-          } else {
-            cardActiva.classList.remove('hidden');
-            if (btnCerrarX) btnCerrarX.classList.remove('hidden');
-          }
-        }
+        if (cardActiva) cardActiva.classList.add('hidden');
+        if (btnCerrarX) btnCerrarX.classList.add('hidden');
 
         // Sincronizar selección visual y select
         seleccionarOperadorLogin(op.id || 'op-1');
@@ -7044,11 +7024,18 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         const errAlert = document.getElementById('pin-error-alert');
         if (errAlert) errAlert.classList.add('hidden');
 
+        // Cerrar cualquier diálogo de confirmación abierto
+        if (typeof cerrarConfirmacionApp === 'function') cerrarConfirmacionApp(false);
+
         actualizarUIOperador();
 
-        const modal = document.getElementById('modal-sesion');
-        if (modal) modal.classList.remove('hidden');
+        try {
+          if (window.location.pathname !== '/login') {
+            window.history.replaceState({ view: 'login' }, '', '/login');
+          }
+        } catch(e) {}
       }
+      window.abrirModalSesion = abrirModalSesion;
 
       function onServiceChange(val) {
         if (typeof window.onServiceChange === 'function') {
@@ -7171,23 +7158,61 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           // Si el PIN es correcto:
           if (errAlert) errAlert.classList.add('hidden');
+
+          // Cerrar y resetear cualquier diálogo modal de confirmación
+          if (typeof cerrarConfirmacionApp === 'function') cerrarConfirmacionApp(false);
+          const modales = [
+            'modal-confirmacion-app', 'modal-editar-movimiento', 'modal-ticket', 
+            'modal-nuevo-cliente', 'modal-detalles-servicio', 'modal-ajustar-fondo', 
+            'modal-gasto-menor', 'modal-confirmar-cierre', 'modal-nuevo-cliente-externo', 
+            'modal-credenciales-sol', 'modal-sql-supabase'
+          ];
+          modales.forEach(m => closeModal(m));
+
+          // Registrar sesión autorizada tanto en localStorage como en sessionStorage
           localStorage.setItem('sira_caja_sesion_activa', opId);
+          sessionStorage.setItem('sira_sesion_iniciada', 'true');
+          state.sesionIniciada = true;
+
+          // Ocultar página independiente de login y mostrar espacio de trabajo
+          const loginView = document.getElementById('view-login') || document.getElementById('modal-sesion');
+          if (loginView) loginView.classList.add('hidden');
+          const appLayout = document.getElementById('app-layout');
+          if (appLayout) appLayout.classList.remove('hidden');
+
           cambiarSesionOperador(opId);
-          closeModal('modal-sesion');
+
+          // Redirigir limpiamente a Recepción y Cobro (o vista previa) sin ventanas emergentes
           const vistaDestino = getViewFromCurrentUrl();
-          switchView(vistaDestino, false);
+          switchView(vistaDestino === 'login' ? 'recepcion' : vistaDestino, true);
+
+          mostrarToast(`¡Bienvenido, ${operador.nombre}! Acceso autorizado al sistema SIRA.`, "success");
         } catch (e) {
           console.error("Error al iniciar sesión:", e);
         }
       }
+      window.iniciarSesionSeleccionada = iniciarSesionSeleccionada;
 
       function cerrarSesion() {
         guardarDatosDeOperador(state.operadorActivo?.id);
         localStorage.removeItem('sira_caja_sesion_activa');
+        sessionStorage.removeItem('sira_sesion_iniciada');
         state.sesionIniciada = false;
-        mostrarToast(`Sesión de ${state.operadorActivo?.nombre || 'operador'} finalizada.`, "info");
+
+        // Asegurar que todos los diálogos y modales se cierren
+        if (typeof cerrarConfirmacionApp === 'function') cerrarConfirmacionApp(false);
+        const modales = [
+          'modal-confirmacion-app', 'modal-editar-movimiento', 'modal-ticket', 
+          'modal-nuevo-cliente', 'modal-detalles-servicio', 'modal-ajustar-fondo', 
+          'modal-gasto-menor', 'modal-confirmar-cierre', 'modal-nuevo-cliente-externo', 
+          'modal-credenciales-sol', 'modal-sql-supabase'
+        ];
+        modales.forEach(m => closeModal(m));
+
+        mostrarToast(`Sesión de ${state.operadorActivo?.nombre || 'operador'} finalizada correctamente.`, "info");
         abrirModalSesion(true);
       }
+      window.cerrarSesion = cerrarSesion;
 
       // =============================================================
       // MÓDULO PANEL DE CONTROL & ANALÍTICA D3.JS
@@ -9508,8 +9533,11 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       // UTILIDADES (MODALES, TOASTS, FECHA)
       // -------------------------------------------------------------
       function closeModal(modalId) {
-        document.getElementById(modalId).classList.add('hidden');
+        if (modalId === 'modal-sesion') modalId = 'view-login';
+        const el = document.getElementById(modalId);
+        if (el) el.classList.add('hidden');
       }
+      window.closeModal = closeModal;
 
       function mostrarToast(mensaje, tipo = "info") {
         const container = document.getElementById('toast-container');
@@ -10426,18 +10454,22 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           }
         });
 
-        // Verificar si existe una sesión activa persistente en el navegador
+        // Verificar si existe una sesión activa persistente y explícitamente iniciada en esta pestaña
         const sesionGuardada = localStorage.getItem('sira_caja_sesion_activa');
-        if (sesionGuardada && state.operadores.some(o => o.id === sesionGuardada)) {
+        const sesionPestana = sessionStorage.getItem('sira_sesion_iniciada') === 'true';
+
+        if (sesionGuardada && sesionPestana && state.operadores.some(o => o.id === sesionGuardada)) {
           cambiarSesionOperador(sesionGuardada);
           state.sesionIniciada = true;
-          closeModal('modal-sesion');
+          document.getElementById('view-login')?.classList.add('hidden');
+          document.getElementById('modal-sesion')?.classList.add('hidden');
+          document.getElementById('app-layout')?.classList.remove('hidden');
 
           // Cargar vista solicitada directamente desde la URL (/recepcion, /cierre, /panel-control, /clientes, /clientes-externos, /configuracion)
           const vistaInicial = getViewFromCurrentUrl();
-          switchView(vistaInicial, false);
+          switchView(vistaInicial === 'login' ? 'recepcion' : vistaInicial, false);
         } else {
-          // Si no hay sesión previa, mostrar portal de inicio de sesión a pantalla completa
+          // Si no hay sesión previa en la pestaña, presentar siempre la página independiente de login
           abrirModalSesion(true);
         }
       });
