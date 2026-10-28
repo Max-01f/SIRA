@@ -3817,40 +3817,8 @@
           console.warn("No se pudo leer clientes desde localStorage:", e);
         }
 
-        // Datos de inicio limpios e independientes por operador (con código correlativo desde 0001)
-        if (id === 'op-1') {
-          // Clientes de Alexander Vivar
-          state.clientesDemo = {
-            "20601234567": {
-              codigo: "CLI-0001",
-              nombre: "Tech Services & Logistics S.A.C.",
-              tipo: "Persona Jurídica",
-              doc: "20601234567",
-              email: "contacto@techservices.pe",
-              telefono: "987112233"
-            },
-            "47891234": {
-              codigo: "CLI-0002",
-              nombre: "Carlos Alberto Mendoza Ramos",
-              tipo: "Persona Natural",
-              doc: "47891234",
-              email: "carlos.mendoza@gmail.com",
-              telefono: "991234567"
-            }
-          };
-        } else {
-          // Clientes independientes de Luz Rodriguez
-          state.clientesDemo = {
-            "10445260237": {
-              codigo: "CLI-0001",
-              nombre: "Cajachuan Romero Lida Maritza",
-              tipo: "Persona Natural con Negocio",
-              doc: "10445260237",
-              email: "lida.cajachuan@gmail.com",
-              telefono: "974595154"
-            }
-          };
-        }
+        // Modo Producción Oficial: Inicializar directorio 100% limpio en blanco
+        state.clientesDemo = {};
 
         guardarClientesEnStorage();
         if (typeof actualizarContadorDirectorioClientes === 'function') {
@@ -4175,9 +4143,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
               estado: c.estado_declaracion || 'Por Declarar',
               detalles: c.detalles || ''
             }));
-            guardarClientesExternos();
-            if (typeof renderModuloClientesExternos === 'function') renderModuloClientesExternos();
+          } else {
+            state.clientesExternos = [];
           }
+          guardarClientesExternos();
+          if (typeof renderModuloClientesExternos === 'function') renderModuloClientesExternos();
 
           // 2. Cargar Plantilla de Ticket
           const { data: cfgData } = await supabaseClient.from('ticket_config').select('*').eq('id', 'default').maybeSingle();
@@ -4203,8 +4173,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           // 3. Cargar clientes de ventanilla del operador activo
           const opId = state.operadorActivo?.id || 'op-1';
           const { data: cliData } = await supabaseClient.from('clientes').select('*').eq('operador_id', opId);
+          const mapCli = {};
           if (cliData && cliData.length > 0) {
-            const mapCli = {};
             cliData.forEach(c => {
               const k = c.doc || c.nombre;
               mapCli[k] = {
@@ -4216,10 +4186,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
                 email: c.email
               };
             });
-            state.clientesDemo = mapCli;
-            guardarClientesEnStorage();
-            if (typeof actualizarContadorDirectorioClientes === 'function') actualizarContadorDirectorioClientes();
           }
+          state.clientesDemo = mapCli;
+          guardarClientesEnStorage();
+          if (typeof renderModuloClientes === 'function') renderModuloClientes();
+          if (typeof actualizarContadorDirectorioClientes === 'function') actualizarContadorDirectorioClientes();
 
           // 4. Cargar datos del día activo
           const fechaAct = state.fechaSeleccionada || getFechaISO(0);
@@ -9611,30 +9582,8 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           console.warn("Error al cargar clientes externos:", e);
         }
 
-        // Datos iniciales de demostración basados en las capturas oficiales de la empresa
-        state.clientesExternos = [
-          {
-            id: 'EXT-0001',
-            ruc: '10445260237',
-            razon: 'CAJACHUAN ROMERO LIDA MARITZA',
-            usuario: '44526023',
-            clave: 'Maritza18',
-            regimen: 'RER',
-            telefono: '974595154',
-            encargado: 'ALEX',
-            anual: '2026',
-            detalles: 'Cliente activo con declaraciones tributarias al día',
-            servicios: {
-              sire: true,
-              plame: true,
-              pdt621: true,
-              afp: false,
-              detraccion: true
-            },
-            detraccionNum: '00-045-167166',
-            estadoDeclaracion: 'declarado'
-          }
-        ];
+        // Modo Producción Oficial: Inicializar catálogo de clientes externos 100% limpio en blanco
+        state.clientesExternos = [];
         guardarClientesExternos();
       }
 
@@ -9651,8 +9600,8 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         const emptyState = document.getElementById('ext-clientes-vacio');
         if (!tbody) return;
 
-        if (!state.clientesExternos || state.clientesExternos.length === 0) {
-          cargarClientesExternos();
+        if (!state.clientesExternos) {
+          state.clientesExternos = [];
         }
 
         const inputBusqueda = document.getElementById('ext-input-busqueda');
@@ -10353,7 +10302,19 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
 
       // Inicialización al cargar la página
       window.addEventListener('DOMContentLoaded', () => {
-        // Inicializar almacén multi-día con datos de ejemplo para hoy y días anteriores
+        // Purga automática de datos de prueba antiguos en el navegador para inicio limpio en producción
+        try {
+          if (!localStorage.getItem('sira_clean_production_v1')) {
+            localStorage.removeItem('sira_clientes_op_1');
+            localStorage.removeItem('sira_clientes_op_2');
+            localStorage.removeItem('sira_crm_clientes_externos_v2');
+            localStorage.removeItem('sira_caja_op_1_alexander_v2');
+            localStorage.removeItem('sira_caja_op_2_luz_v2');
+            localStorage.setItem('sira_clean_production_v1', 'true');
+          }
+        } catch(e) {}
+
+        // Inicializar almacén multi-día limpio para hoy
         inicializarOperacionesPorFecha();
 
         // Inicializar conexión con Supabase Cloud
