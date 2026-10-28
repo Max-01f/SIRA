@@ -3682,11 +3682,33 @@
       }
       window.generarSiguienteIdOperacion = generarSiguienteIdOperacion;
 
-      function generarSiguienteIdCliente() {
-        const total = Object.keys(state.clientesDemo || {}).length + 1;
-        return `CLI-${String(total).padStart(4, '0')}`;
+      function generarSiguienteIdCliente(opId) {
+        let maxNum = 0;
+        for (const k in (state.clientesDemo || {})) {
+          const c = state.clientesDemo[k];
+          const cid = c?.codigo || c?.id || '';
+          if (cid && cid.startsWith('CLI-')) {
+            const parts = cid.split('-');
+            const numPart = parseInt(parts[parts.length - 1], 10);
+            if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+          }
+        }
+        return `CLI-${String(maxNum + 1).padStart(4, '0')}`;
       }
       window.generarSiguienteIdCliente = generarSiguienteIdCliente;
+
+      function generarSiguienteIdClienteExterno() {
+        let maxNum = 0;
+        (state.clientesExternos || []).forEach(c => {
+          if (c && c.id && c.id.startsWith('EXT-')) {
+            const parts = c.id.split('-');
+            const numPart = parseInt(parts[parts.length - 1], 10);
+            if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+          }
+        });
+        return `EXT-${String(maxNum + 1).padStart(4, '0')}`;
+      }
+      window.generarSiguienteIdClienteExterno = generarSiguienteIdClienteExterno;
 
       function generarSiguienteIdGasto() {
         let total = 0;
@@ -3962,8 +3984,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         const localUrl = localStorage.getItem('sira_supabase_url');
         const localKey = localStorage.getItem('sira_supabase_anon_key');
 
-        const finalUrl = localUrl !== null ? localUrl : SUPABASE_DEFAULT_URL;
-        const finalKey = localKey !== null ? localKey : SUPABASE_DEFAULT_ANON_KEY;
+        const finalUrl = (localUrl && localUrl.trim().length > 0) ? localUrl.trim() : SUPABASE_DEFAULT_URL;
+        const finalKey = (localKey && localKey.trim().length > 0) ? localKey.trim() : SUPABASE_DEFAULT_ANON_KEY;
 
         return {
           url: finalUrl,
@@ -3996,6 +4018,15 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       }
 
       async function inicializarSupabase() {
+        const manualOffline = localStorage.getItem('sira_supabase_desconectado') === 'true';
+        if (manualOffline) {
+          supabaseClient = null;
+          supabaseConectado = false;
+          setSupabaseBadge('offline', 'Modo Local');
+          cargarClientesDesdeStorage(state.operadorActivo?.id || 'op-1');
+          return;
+        }
+
         const config = obtenerSupabaseConfig();
         const inputUrl = document.getElementById('cfg-supabase-url');
         const inputKey = document.getElementById('cfg-supabase-anon-key');
@@ -4058,6 +4089,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           return;
         }
 
+        localStorage.removeItem('sira_supabase_desconectado');
         localStorage.setItem('sira_supabase_url', url);
         localStorage.setItem('sira_supabase_anon_key', key);
         setSupabaseBadge('syncing', 'Conectando...');
@@ -4073,8 +4105,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       window.guardarYProbarConexionSupabase = guardarYProbarConexionSupabase;
 
       function desconectarSupabase() {
-        localStorage.removeItem('sira_supabase_url');
-        localStorage.removeItem('sira_supabase_anon_key');
+        localStorage.setItem('sira_supabase_desconectado', 'true');
         if (realtimeChannel && supabaseClient) {
           try { supabaseClient.removeChannel(realtimeChannel); } catch(e) {}
         }
@@ -4121,6 +4152,42 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }
       }
       window.copiarScriptSqlSupabase = copiarScriptSqlSupabase;
+
+      // Recargar directorio de clientes desde Supabase para el operador indicado
+      async function recargarClientesSupabase(opIdParam) {
+        if (!supabaseClient || !supabaseConectado) return;
+        try {
+          const opId = opIdParam || state.operadorActivo?.id || 'op-1';
+          const { data: cliData, error } = await supabaseClient
+            .from('clientes')
+            .select('*')
+            .eq('operador_id', opId)
+            .order('created_at', { ascending: false });
+
+          if (!error && cliData) {
+            const mapCli = {};
+            cliData.forEach(c => {
+              const k = (c.doc && c.doc !== 'Sin Documento') ? c.doc : (c.nombre || c.id);
+              mapCli[k] = {
+                codigo: c.id,
+                id: c.id,
+                doc: c.doc || 'Sin Documento',
+                nombre: c.nombre,
+                tipo: c.tipo || 'Persona Natural',
+                telefono: c.telefono || '',
+                email: c.email || ''
+              };
+            });
+            state.clientesDemo = mapCli;
+            guardarClientesEnStorage();
+            if (typeof renderModuloClientes === 'function') renderModuloClientes();
+            if (typeof actualizarContadorDirectorioClientes === 'function') actualizarContadorDirectorioClientes();
+          }
+        } catch (e) {
+          console.warn("No se pudo recargar clientes desde Supabase:", e);
+        }
+      }
+      window.recargarClientesSupabase = recargarClientesSupabase;
 
       // Sincronizar todos los datos iniciales desde Supabase
       async function cargarDatosDesdeSupabase() {
@@ -4171,26 +4238,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
 
           // 3. Cargar clientes de ventanilla del operador activo
-          const opId = state.operadorActivo?.id || 'op-1';
-          const { data: cliData } = await supabaseClient.from('clientes').select('*').eq('operador_id', opId);
-          const mapCli = {};
-          if (cliData && cliData.length > 0) {
-            cliData.forEach(c => {
-              const k = c.doc || c.nombre;
-              mapCli[k] = {
-                codigo: c.id,
-                doc: c.doc,
-                nombre: c.nombre,
-                tipo: c.tipo,
-                telefono: c.telefono,
-                email: c.email
-              };
-            });
-          }
-          state.clientesDemo = mapCli;
-          guardarClientesEnStorage();
-          if (typeof renderModuloClientes === 'function') renderModuloClientes();
-          if (typeof actualizarContadorDirectorioClientes === 'function') actualizarContadorDirectorioClientes();
+          await recargarClientesSupabase();
 
           // 4. Cargar datos del día activo
           const fechaAct = state.fechaSeleccionada || getFechaISO(0);
@@ -4229,7 +4277,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             .eq('operador_id', opId)
             .maybeSingle();
 
-          if (!errMovs && movs && movs.length > 0) {
+          if (!errMovs && movs) {
             const movsFormateados = movs.map(m => ({
               id: m.id,
               hora: m.hora,
@@ -4238,7 +4286,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
               servicio: m.servicio,
               metodo: m.metodo,
               monto: parseFloat(m.monto) || 0,
-              glosa: m.glosa || '',
+              glosa: m.detalles?.glosa || m.glosa || '',
               tipo: 'ingreso',
               cajero: m.operador_nombre || m.cajero || ''
             }));
@@ -4249,7 +4297,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             }
           }
 
-          if (!errGastos && gastos && gastos.length > 0) {
+          if (!errGastos && gastos) {
             const gastosFormateados = gastos.map(g => ({
               id: g.id,
               hora: g.hora,
@@ -4268,7 +4316,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           if (cierres) {
             if (state.datosPorFecha && state.datosPorFecha[fechaISO]) {
-              state.datosPorFecha[fechaISO].cerrado = (cierres.estado === 'cerrada' || cierres.cerrado);
+              state.datosPorFecha[fechaISO].cerrado = (cierres.estado === 'cerrada' || cierres.estado === 'Cerrada' || cierres.cerrado);
             }
           }
 
@@ -4291,7 +4339,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         try {
           setSupabaseBadge('syncing', 'Guardando...');
           const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-          const { error } = await supabaseClient.from('movimientos').insert([{
+          const { error } = await supabaseClient.from('movimientos').upsert([{
             id: op.id,
             fecha: fechaActual,
             hora: op.hora,
@@ -4304,7 +4352,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             operador_id: state.operadorActivo?.id || 'op-1',
             operador_nombre: state.operadorActivo?.nombre || 'Alexander Vivar',
             detalles: { glosa: op.glosa || '' }
-          }]);
+          }], { onConflict: 'id' });
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
           console.log("☁️ Cobro guardado en Supabase:", op.id);
@@ -4352,7 +4400,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         try {
           setSupabaseBadge('syncing', 'Guardando...');
           const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-          const { error } = await supabaseClient.from('gastos').insert([{
+          const { error } = await supabaseClient.from('gastos').upsert([{
             id: gasto.id,
             fecha: fechaActual,
             hora: gasto.hora,
@@ -4361,7 +4409,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             categoria: gasto.categoria || 'Operativo',
             autorizado_por: gasto.cajero || state.operadorActivo?.nombre || 'Administrador',
             operador_id: state.operadorActivo?.id || 'op-1'
-          }]);
+          }], { onConflict: 'id' });
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
           console.log("☁️ Gasto menor guardado en Supabase:", gasto.id);
@@ -4374,7 +4422,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       async function syncEliminarGastoSupabase(id) {
         if (!supabaseClient || !supabaseConectado) return;
         try {
+          setSupabaseBadge('syncing', 'Eliminando...');
           await supabaseClient.from('gastos').delete().eq('id', id);
+          setSupabaseBadge('online', 'En Línea');
         } catch (e) {}
       }
 
@@ -4434,28 +4484,82 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         guardarClientesEnStorage();
         if (!supabaseClient || !supabaseConectado || !cliente) return;
         try {
+          setSupabaseBadge('syncing', 'Guardando...');
           const opId = state.operadorActivo?.id || 'op-1';
-          await supabaseClient.from('clientes').upsert({
-            id: cliente.codigo || generarSiguienteIdCliente(opId),
-            doc: cliente.doc || null,
+
+          // 1. Si no tiene código, buscar si ya existe en Supabase por documento y operador
+          if (!cliente.codigo && cliente.doc && cliente.doc !== 'Sin Documento') {
+            const { data: existente } = await supabaseClient
+              .from('clientes')
+              .select('id')
+              .eq('operador_id', opId)
+              .eq('doc', cliente.doc)
+              .maybeSingle();
+            if (existente && existente.id) {
+              cliente.codigo = existente.id;
+              cliente.id = existente.id;
+            }
+          }
+
+          // 2. Si sigue sin código, generar uno nuevo
+          if (!cliente.codigo) {
+            const nuevoId = generarSiguienteIdCliente(opId);
+            cliente.codigo = nuevoId;
+            cliente.id = nuevoId;
+          }
+
+          const { error } = await supabaseClient.from('clientes').upsert({
+            id: cliente.codigo,
+            doc: (cliente.doc && cliente.doc !== 'Sin Documento') ? cliente.doc : null,
             nombre: cliente.nombre,
             tipo: cliente.tipo || 'Persona Natural',
             telefono: cliente.telefono || null,
             email: cliente.email || null,
             operador_id: opId
           }, { onConflict: 'id' });
+
+          if (error) throw error;
+          setSupabaseBadge('online', 'En Línea');
+          console.log("☁️ Cliente de ventanilla guardado en Supabase:", cliente.nombre, cliente.codigo);
         } catch(e) {
           console.warn("No se pudo sincronizar cliente en Supabase:", e);
+          setSupabaseBadge('online', 'En Línea');
         }
       }
 
-      // Eliminar cliente de Ventanilla en Supabase
-      async function syncEliminarClienteSupabase(clienteId) {
+      // Eliminar cliente de Ventanilla en Supabase (por id, doc o nombre para el operador)
+      async function syncEliminarClienteSupabase(clienteObjOrId, doc, nombre) {
         guardarClientesEnStorage();
-        if (!supabaseClient || !supabaseConectado || !clienteId) return;
+        if (!supabaseClient || !supabaseConectado) return;
         try {
-          await supabaseClient.from('clientes').delete().eq('id', clienteId);
-        } catch(e) {}
+          setSupabaseBadge('syncing', 'Eliminando...');
+          const opId = state.operadorActivo?.id || 'op-1';
+
+          let id = typeof clienteObjOrId === 'string' ? clienteObjOrId : (clienteObjOrId?.codigo || clienteObjOrId?.id);
+          let docVal = doc || (typeof clienteObjOrId === 'object' ? clienteObjOrId?.doc : null);
+          let nomVal = nombre || (typeof clienteObjOrId === 'object' ? clienteObjOrId?.nombre : null);
+
+          // 1. Eliminar por ID si existe
+          if (id && id.startsWith('CLI-')) {
+            await supabaseClient.from('clientes').delete().eq('id', id);
+          }
+
+          // 2. Eliminar por documento del operador si es válido
+          if (docVal && docVal !== 'Sin Documento') {
+            await supabaseClient.from('clientes').delete().eq('operador_id', opId).eq('doc', docVal);
+          }
+
+          // 3. Eliminar por nombre del operador si no es genérico
+          if (nomVal && nomVal !== 'Cliente Mostrador Ventanilla' && nomVal !== 'Sin Documento') {
+            await supabaseClient.from('clientes').delete().eq('operador_id', opId).eq('nombre', nomVal);
+          }
+
+          setSupabaseBadge('online', 'En Línea');
+          console.log("☁️ Cliente eliminado de Supabase:", nomVal || id || docVal);
+        } catch(e) {
+          console.error("Error al eliminar cliente de Supabase:", e);
+          setSupabaseBadge('online', 'En Línea');
+        }
       }
 
       // Guardar Cliente Externo (CRM Tributario) en Supabase
@@ -4463,6 +4567,22 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         if (!supabaseClient || !supabaseConectado || !cli) return;
         try {
           setSupabaseBadge('syncing', 'Guardando...');
+
+          // Si no tiene ID o para evitar duplicados por RUC:
+          if (cli.ruc) {
+            const { data: extExistente } = await supabaseClient
+              .from('clientes_externos')
+              .select('id')
+              .eq('ruc', cli.ruc)
+              .maybeSingle();
+            if (extExistente && extExistente.id) {
+              cli.id = extExistente.id;
+            }
+          }
+          if (!cli.id) {
+            cli.id = typeof generarSiguienteIdClienteExterno === 'function' ? generarSiguienteIdClienteExterno() : ('EXT-' + Date.now());
+          }
+
           const { error } = await supabaseClient.from('clientes_externos').upsert({
             id: cli.id,
             ruc: cli.ruc,
@@ -4480,18 +4600,30 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cliente externo sincronizado en Supabase:", cli.ruc);
+          console.log("☁️ Cliente externo sincronizado en Supabase:", cli.ruc, cli.id);
         } catch(e) {
           console.error("Error al sincronizar cliente externo en Supabase:", e);
+          setSupabaseBadge('online', 'En Línea');
         }
       }
 
-      // Eliminar Cliente Externo en Supabase
-      async function syncEliminarClienteExternoSupabase(id) {
-        if (!supabaseClient || !supabaseConectado || !id) return;
+      // Eliminar Cliente Externo en Supabase (por id y ruc)
+      async function syncEliminarClienteExternoSupabase(id, ruc) {
+        if (!supabaseClient || !supabaseConectado) return;
         try {
-          await supabaseClient.from('clientes_externos').delete().eq('id', id);
-        } catch(e) {}
+          setSupabaseBadge('syncing', 'Eliminando...');
+          if (id) {
+            await supabaseClient.from('clientes_externos').delete().eq('id', id);
+          }
+          if (ruc) {
+            await supabaseClient.from('clientes_externos').delete().eq('ruc', ruc);
+          }
+          setSupabaseBadge('online', 'En Línea');
+          console.log("☁️ Cliente externo eliminado de Supabase:", id, ruc);
+        } catch(e) {
+          console.error("Error al eliminar cliente externo en Supabase:", e);
+          setSupabaseBadge('online', 'En Línea');
+        }
       }
 
       // Guardar Plantilla de Ticket en Supabase
@@ -4502,13 +4634,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           await supabaseClient.from('ticket_config').upsert({
             id: 'default',
             empresa_nombre: cfg.empresaNombre || 'BILUZ',
-            empresa_ruc: cfg.empresaRuc || '20611276428',
+            empresaRuc: cfg.empresaRuc || '20611276428',
             subtitulo: cfg.empresaSubtitulo || '',
             direccion: cfg.empresaDireccion || '',
             telefono: cfg.empresaTelefono || '',
             titulo_ticket: cfg.ticketTitulo || '',
             mensaje_gracias: cfg.mensajeAgradecimiento || '',
-            pie_pagina: cfg.piePagina || 'BILUZ',
+            piePagina: cfg.piePagina || 'BILUZ',
             mostrar_cajero: cfg.mostrarCajero ?? true,
             mostrar_desglose_igv: true,
             updated_at: new Date().toISOString()
@@ -4529,26 +4661,23 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           realtimeChannel = supabaseClient
             .channel('sira_live_sync_v2')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, (payload) => {
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, () => {
               const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-              if (payload.new && payload.new.fecha === fechaActual) {
-                cargarDatosFechaSupabase(fechaActual);
-              }
+              cargarDatosFechaSupabase(fechaActual);
             })
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'gastos' }, (payload) => {
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'gastos' }, () => {
               const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-              if (payload.new && payload.new.fecha === fechaActual) {
-                cargarDatosFechaSupabase(fechaActual);
-              }
+              cargarDatosFechaSupabase(fechaActual);
             })
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'cierres_caja' }, (payload) => {
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'cierres_caja' }, () => {
               const fechaActual = state.fechaSeleccionada || getFechaISO(0);
-              if (payload.new && payload.new.fecha === fechaActual) {
-                cargarDatosFechaSupabase(fechaActual);
-              }
+              cargarDatosFechaSupabase(fechaActual);
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'clientes' }, async () => {
+              await recargarClientesSupabase();
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'clientes_externos' }, async () => {
-              const { data } = await supabaseClient.from('clientes_externos').select('*');
+              const { data } = await supabaseClient.from('clientes_externos').select('*').order('created_at', { ascending: false });
               if (data) {
                 state.clientesExternos = data.map(c => ({
                   id: c.id,
@@ -4566,6 +4695,27 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
                 }));
                 guardarClientesExternos();
                 if (typeof renderModuloClientesExternos === 'function') renderModuloClientesExternos();
+              }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'ticket_config' }, async () => {
+              const { data: cfgData } = await supabaseClient.from('ticket_config').select('*').eq('id', 'default').maybeSingle();
+              if (cfgData) {
+                state.ticketConfig = {
+                  empresaNombre: cfgData.empresa_nombre || 'BILUZ',
+                  empresaRuc: cfgData.empresa_ruc || '20611276428',
+                  empresaSubtitulo: cfgData.subtitulo || 'Estudio Contable y Soluciones Digitales',
+                  empresaDireccion: cfgData.direccion || 'Ventanilla Principal de Atención',
+                  empresaTelefono: cfgData.telefono || '974 595 154',
+                  ticketTitulo: cfgData.titulo_ticket || 'TICKET DE ATENCIÓN Y COBRO',
+                  mensajeAgradecimiento: cfgData.mensaje_gracias || '¡Gracias por su preferencia!',
+                  piePagina: cfgData.pie_pagina || 'BILUZ',
+                  mostrarLogo: true,
+                  mostrarCajero: cfgData.mostrar_cajero ?? true,
+                  mostrarMetodo: true,
+                  mostrarRuc: true
+                };
+                guardarTicketConfigEnStorage(state.ticketConfig);
+                if (typeof cargarTicketConfigEnUI === 'function') cargarTicketConfigEnUI();
               }
             })
             .subscribe();
@@ -5531,17 +5681,21 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       window.confirmarEliminarCliente = confirmarEliminarCliente;
 
       async function eliminarClienteDefinitivo(key, doc, nombre) {
-        // 1. Eliminar de state.clientesDemo todas las llaves asociadas
+        // 1. Localizar el objeto de cliente antes de borrarlo de memoria
+        let clienteEncontrado = state.clientesDemo ? (state.clientesDemo[key] || state.clientesDemo[doc] || state.clientesDemo[nombre]) : null;
+
+        // 2. Eliminar de state.clientesDemo todas las llaves asociadas
         const keysToDelete = [];
         for (const k in state.clientesDemo) {
           const item = state.clientesDemo[k];
           if (k === key || (doc && item.doc === doc && doc !== 'Sin Documento') || (nombre && item.nombre === nombre)) {
+            if (!clienteEncontrado) clienteEncontrado = item;
             keysToDelete.push(k);
           }
         }
         keysToDelete.forEach(k => delete state.clientesDemo[k]);
 
-        // 2. Si el cliente activo en ventanilla es el que se acaba de eliminar, limpiar ventanilla
+        // 3. Si el cliente activo en ventanilla es el que se acaba de eliminar, limpiar ventanilla
         if (state.clienteActivo && ((doc && state.clienteActivo.doc === doc && doc !== 'Sin Documento') || (nombre && state.clienteActivo.nombre === nombre))) {
           limpiarClienteSeleccionado();
         } else {
@@ -5551,15 +5705,23 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
         }
 
-        // 3. Persistir borrado en almacenamiento local
+        // 4. Persistir borrado en almacenamiento local
         guardarClientesEnStorage();
 
-        // 4. Actualizar interfaz y contador
+        // 5. SINCRONIZAR BORRADO DEFINITIVO EN SUPABASE CLOUD
+        if (typeof syncEliminarClienteSupabase === 'function') {
+          await syncEliminarClienteSupabase(clienteEncontrado || key, doc, nombre);
+        }
+
+        // 6. Actualizar interfaz y contador
         actualizarContadorDirectorioClientes();
         const inputFiltro = document.getElementById('input-filtro-directorio');
         renderDirectorioClientes(inputFiltro ? inputFiltro.value : '');
+        if (typeof renderModuloClientes === 'function') {
+          renderModuloClientes();
+        }
 
-        mostrarToast(`Cliente "${nombre}" eliminado del sistema.`, 'info');
+        mostrarToast(`Cliente "${nombre}" eliminado del sistema y de la base de datos.`, 'info');
       }
       window.eliminarClienteDefinitivo = eliminarClienteDefinitivo;
 
@@ -5798,12 +5960,16 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
         }
 
+        const opId = state.operadorActivo?.id || 'op-1';
         const idKey = doc ? doc : ("NOM-" + Date.now());
         let tipo = "Cliente por Nombre";
         if (doc.length === 11) tipo = "Persona Jurídica";
         else if (doc.length === 8) tipo = "Persona Natural";
 
+        const nuevoCodigo = generarSiguienteIdCliente(opId);
         const cliente = {
+          codigo: nuevoCodigo,
+          id: nuevoCodigo,
           nombre: nombre,
           tipo: tipo,
           doc: doc || "Sin Documento",
@@ -5812,14 +5978,18 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         };
 
         state.clientesDemo[idKey] = cliente;
+        guardarClientesEnStorage();
         if (typeof syncInsertarClienteSupabase === 'function') {
           syncInsertarClienteSupabase(cliente);
         }
         if (typeof actualizarContadorDirectorioClientes === 'function') {
           actualizarContadorDirectorioClientes();
         }
+        if (typeof renderModuloClientes === 'function') {
+          renderModuloClientes();
+        }
         seleccionarClienteObj(cliente);
-        mostrarToast(`Cliente "${nombre}" listo para el cobro.`, "success");
+        mostrarToast(`Cliente "${nombre}" registrado y listo para el cobro.`, "success");
       }
 
       function asignarClienteGenericoSoloNombre() {
@@ -5936,12 +6106,16 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           return;
         }
 
+        const opId = state.operadorActivo?.id || 'op-1';
         const key = doc ? doc : ("NOM-" + Date.now());
         let tipoStr = "Cliente por Nombre";
         if (tipoRadio === 'RUC') tipoStr = "Persona Jurídica";
         else if (tipoRadio === 'DNI') tipoStr = "Persona Natural";
 
+        const nuevoCodigo = generarSiguienteIdCliente(opId);
         const cliente = {
+          codigo: nuevoCodigo,
+          id: nuevoCodigo,
           nombre: nombre,
           tipo: tipoStr,
           doc: doc || "Sin Documento",
@@ -5950,15 +6124,19 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         };
 
         state.clientesDemo[key] = cliente;
+        guardarClientesEnStorage();
         if (typeof syncInsertarClienteSupabase === 'function') {
           syncInsertarClienteSupabase(cliente);
         }
         if (typeof actualizarContadorDirectorioClientes === 'function') {
           actualizarContadorDirectorioClientes();
         }
+        if (typeof renderModuloClientes === 'function') {
+          renderModuloClientes();
+        }
         seleccionarClienteObj(cliente);
         closeModal('modal-nuevo-cliente');
-        mostrarToast("Cliente registrado y seleccionado para el cobro.", "success");
+        mostrarToast("Cliente registrado y guardado en la base de datos.", "success");
       }
 
       // -------------------------------------------------------------
@@ -6191,9 +6369,39 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }
 
         const doc = docVal || "Sin Documento";
+        const keyCli = doc && doc !== "Sin Documento" ? doc : ("NOM-" + Date.now());
+        const opIdCobro = state.operadorActivo?.id || 'op-1';
+        let clienteParaGuardar = (state.clientesDemo && state.clientesDemo[doc]) || 
+                                (state.clientesDemo && state.clientesDemo[keyCli]) || 
+                                (state.clientesDemo && state.clientesDemo[nombre]) || 
+                                state.clienteActivo || 
+                                null;
+
+        if (!clienteParaGuardar) {
+          const nuevoCod = generarSiguienteIdCliente(opIdCobro);
+          clienteParaGuardar = {
+            codigo: nuevoCod,
+            id: nuevoCod,
+            nombre: nombre,
+            doc: doc,
+            tipo: doc.length === 11 ? 'Persona Jurídica' : (doc.length === 8 ? 'Persona Natural' : 'Cliente por Nombre'),
+            telefono: '',
+            email: ''
+          };
+          state.clientesDemo[keyCli] = clienteParaGuardar;
+          guardarClientesEnStorage();
+          actualizarContadorDirectorioClientes();
+          if (typeof renderModuloClientes === 'function') renderModuloClientes();
+        }
+
         const clienteActual = {
-          nombre: nombre,
-          doc: doc
+          codigo: clienteParaGuardar.codigo || clienteParaGuardar.id,
+          id: clienteParaGuardar.id || clienteParaGuardar.codigo,
+          nombre: clienteParaGuardar.nombre || nombre,
+          doc: clienteParaGuardar.doc || doc,
+          tipo: clienteParaGuardar.tipo || 'Persona Natural',
+          telefono: clienteParaGuardar.telefono || '',
+          email: clienteParaGuardar.email || ''
         };
 
         let servicio = document.getElementById('select-servicio').value;
@@ -7058,6 +7266,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         state.datosPorFecha = opData.datosPorFecha;
         state.fondoInicial = opData.fondoInicial;
         cargarClientesDesdeStorage(nuevoOpId);
+        if (typeof recargarClientesSupabase === 'function' && supabaseConectado) {
+          recargarClientesSupabase(nuevoOpId);
+        }
 
         // 4. Cargar la fecha actual para este operador y poblar sus movimientos
         const fechaActual = state.fechaSeleccionada || getFechaISO(0);
@@ -8110,6 +8321,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           state.datosPorOperador[opId].datosPorFecha = JSON.parse(JSON.stringify(state.datosPorFecha));
         }
         guardarDatosOperadoresEnStorage();
+
+        if (typeof syncGuardarCierreSupabase === 'function') {
+          syncGuardarCierreSupabase(false);
+        }
 
         actualizarEstadoCierreUI();
         actualizarCalculosCierre();
@@ -10057,8 +10272,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
             mostrarToast(`Cliente externo "${razon}" actualizado con éxito.`, "success");
           }
         } else {
-          const nuevoNum = (state.clientesExternos || []).length + 1;
-          const nuevoId = `EXT-${String(nuevoNum).padStart(4, '0')}`;
+          const nuevoId = typeof generarSiguienteIdClienteExterno === 'function' ? generarSiguienteIdClienteExterno() : ('EXT-' + Date.now());
           const nuevo = {
             id: nuevoId,
             ruc,
@@ -10091,21 +10305,23 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       function confirmarEliminarClienteExterno(id) {
         const cli = (state.clientesExternos || []).find(c => c.id === id);
         if (!cli) return;
+        const ruc = cli.ruc;
+        const razon = cli.razon;
 
         mostrarConfirmacionApp({
           titulo: "¿Eliminar Cliente Externo?",
-          mensaje: `¿Estás seguro de que deseas eliminar permanentemente a "${cli.razon}" (RUC ${cli.ruc})? Sus credenciales SOL serán removidas.`,
+          mensaje: `¿Estás seguro de que deseas eliminar permanentemente a "${razon}" (RUC ${ruc})? Sus credenciales SOL serán removidas.`,
           botonTexto: "Eliminar Empresa",
           botonClase: "flex-1 py-2.5 px-4 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-md active:scale-95 cursor-pointer",
           icono: "fa-solid fa-trash-can",
-          onConfirm: () => {
+          onConfirm: async () => {
             state.clientesExternos = state.clientesExternos.filter(c => c.id !== id);
             guardarClientesExternos();
             if (typeof syncEliminarClienteExternoSupabase === 'function') {
-              syncEliminarClienteExternoSupabase(id);
+              await syncEliminarClienteExternoSupabase(id, ruc);
             }
             renderModuloClientesExternos();
-            mostrarToast(`Empresa "${cli.razon}" eliminada del padrón.`, "info");
+            mostrarToast(`Empresa "${razon}" eliminada del padrón y de la base de datos.`, "info");
           }
         });
       }
