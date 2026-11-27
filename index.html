@@ -152,6 +152,46 @@
           font-family: 'Courier New', monospace !important;
         }
       }
+
+      /* Sidebar Colapsable Desktop & Responsive */
+      @media (min-width: 768px) {
+        #sidebar.sidebar-collapsed {
+          width: 5rem !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-brand-text,
+        #sidebar.sidebar-collapsed .sidebar-section-title,
+        #sidebar.sidebar-collapsed .sidebar-label,
+        #sidebar.sidebar-collapsed .sidebar-badge,
+        #sidebar.sidebar-collapsed .sidebar-footer-details {
+          display: none !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-header-box {
+          padding-left: 0.75rem !important;
+          padding-right: 0.75rem !important;
+          justify-content: center !important;
+          flex-direction: column !important;
+          gap: 0.5rem !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-nav-btn {
+          justify-content: center !important;
+          padding-left: 0.5rem !important;
+          padding-right: 0.5rem !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-nav-btn > div {
+          margin: 0 !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-footer-card {
+          margin: 0.5rem !important;
+          padding: 0.65rem 0.4rem !important;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+        }
+        #sidebar.sidebar-collapsed .sidebar-logout-btn {
+          padding-left: 0.5rem !important;
+          padding-right: 0.5rem !important;
+        }
+      }
     </style>
   </head>
 
@@ -165,93 +205,94 @@
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full md:translate-x-0 md:static md:w-72 md:flex-shrink-0 bg-[#0B0F19] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
-      <div>
-        <!-- Brand Logo Header -->
-        <div class="px-6 py-6 border-b border-slate-800/70 flex items-center justify-between">
-          <div class="flex items-center space-x-3.5">
-            <!-- Official BILUZ Monogram SVG (BZ Circuit Nodes) -->
-            <div class="w-11 h-11 rounded-xl bg-slate-900 border border-cyan-500/30 flex items-center justify-center p-1.5 shadow-lg shadow-cyan-500/10">
-              <img src="/biluz-logo.svg" alt="BILUZ Logo" class="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(54,161,232,0.45)]" />
-            </div>
-            <div>
-              <div class="flex items-center space-x-1.5">
-                <span class="font-bold text-white tracking-wide text-lg">BILUZ</span>
-                <span class="text-xs px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-semibold border border-cyan-500/30">SIRA</span>
-              </div>
-              <p class="text-[10px] text-cyan-400 tracking-wider uppercase font-semibold">ESTUDIO CONTABLE Y SOLUCIONES DIGITALES</p>
-            </div>
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-[100dvh] -translate-x-full md:translate-x-0 md:static md:w-64 lg:w-72 md:flex-shrink-0 bg-[#0B0F19] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 transition-all duration-300 ease-in-out shadow-2xl md:shadow-none overflow-hidden">
+      <!-- Top Brand Logo Header -->
+      <div class="sidebar-header-box px-5 py-3.5 border-b border-slate-800/70 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center space-x-3 min-w-0">
+          <!-- Official BILUZ Monogram SVG (BZ Circuit Nodes) -->
+          <div class="w-10 h-10 rounded-xl bg-slate-900 border border-cyan-500/30 flex items-center justify-center p-1.5 shadow-lg shadow-cyan-500/10 flex-shrink-0">
+            <img src="/biluz-logo.svg" alt="BILUZ Logo" class="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(54,161,232,0.45)]" />
           </div>
-          <!-- Mobile Close Button -->
-          <button id="close-sidebar-btn" class="md:hidden text-slate-400 hover:text-white p-1" aria-label="Cerrar menú">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
+          <div class="sidebar-brand-text min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-white tracking-wide text-base">BILUZ</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-semibold border border-cyan-500/30">SIRA</span>
+            </div>
+            <p class="text-[9px] text-cyan-400 tracking-wider uppercase font-semibold truncate">ESTUDIO CONTABLE</p>
+          </div>
         </div>
-
-        <!-- Navigation Menu -->
-        <div class="px-4 py-6">
-          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">Módulos Principales</p>
-          <nav class="space-y-1.5">
-            <!-- Nav Item 1: Recepción y Cobro -->
-            <button id="nav-btn-recepcion" onclick="switchView('recepcion')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200 active-nav">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400">
-                <i class="fa-solid fa-cash-register text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Recepción y Cobro</span>
-              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-            </button>
-
-            <!-- Nav Item 2: Cierre de Caja -->
-            <button id="nav-btn-cierre" onclick="switchView('cierre')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-400">
-                <i class="fa-solid fa-vault text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Cierre de Caja</span>
-              <span id="badge-cierre-count" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
-            </button>
-
-            <!-- Nav Item 3: Panel de Control (D3.js) -->
-            <button id="nav-btn-dashboard" onclick="switchView('dashboard')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-400">
-                <i class="fa-solid fa-chart-pie text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Panel de Control</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-semibold border border-cyan-500/30">D3</span>
-            </button>
-
-            <!-- Nav Item 4: Directorio de Clientes (Padrón de Ventanilla) -->
-            <button id="nav-btn-clientes" onclick="switchView('clientes')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400">
-                <i class="fa-solid fa-address-book text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Directorio Clientes</span>
-              <span id="sidebar-badge-clientes-count" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-mono font-semibold">0</span>
-            </button>
-
-            <!-- Nav Item 5: Clientes Externos (CRM Tributario & Clave SOL) -->
-            <button id="nav-btn-clientes-externos" onclick="switchView('clientes-externos')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-purple-400">
-                <i class="fa-solid fa-users-gear text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Clientes Externos</span>
-              <span id="sidebar-badge-clientes-externos" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 font-mono font-semibold border border-purple-500/30">SOL</span>
-            </button>
-
-            <!-- Nav Item 6: Configuración (Plantillas de Ticket y Comprobantes) -->
-            <button id="nav-btn-configuracion" onclick="switchView('configuracion')" class="w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
-              <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-amber-400">
-                <i class="fa-solid fa-sliders text-sm"></i>
-              </div>
-              <span class="flex-1 text-left">Configuración</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-400 font-semibold border border-amber-500/30">Ticket</span>
-            </button>
-          </nav>
-        </div>
+        <!-- Desktop Collapse Toggle Button -->
+        <button id="toggle-desktop-sidebar-btn" onclick="toggleDesktopSidebar()" class="hidden md:flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition cursor-pointer flex-shrink-0" title="Contraer / Expandir menú" aria-label="Contraer menú">
+          <i id="icon-desktop-sidebar-toggle" class="fa-solid fa-bars text-sm"></i>
+        </button>
+        <!-- Mobile Close Button -->
+        <button id="close-sidebar-btn" class="md:hidden text-slate-400 hover:text-white p-1" aria-label="Cerrar menú">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
       </div>
 
-      <!-- Bottom Shift & Operator Session Information Card (Clean & Secure) -->
-      <div class="p-4 m-4 rounded-2xl bg-slate-900/90 border border-slate-800/80">
-        <div class="flex items-center justify-between mb-2">
+      <!-- Navigation Menu (Scrollable Middle Section) -->
+      <div class="flex-1 overflow-y-auto px-3 py-3 min-h-0">
+        <p class="sidebar-section-title px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Módulos Principales</p>
+        <nav class="space-y-1">
+          <!-- Nav Item 1: Recepción y Cobro -->
+          <button id="nav-btn-recepcion" onclick="switchView('recepcion')" title="Recepción y Cobro" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 active-nav">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400 flex-shrink-0">
+              <i class="fa-solid fa-cash-register text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Recepción y Cobro</span>
+            <span class="sidebar-badge w-2 h-2 rounded-full bg-cyan-400 flex-shrink-0"></span>
+          </button>
+
+          <!-- Nav Item 2: Cierre de Caja -->
+          <button id="nav-btn-cierre" onclick="switchView('cierre')" title="Cierre de Caja" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-400 flex-shrink-0">
+              <i class="fa-solid fa-vault text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Cierre de Caja</span>
+            <span id="badge-cierre-count" class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+          </button>
+
+          <!-- Nav Item 3: Panel de Control -->
+          <button id="nav-btn-dashboard" onclick="switchView('dashboard')" title="Panel de Control" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-400 flex-shrink-0">
+              <i class="fa-solid fa-chart-pie text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Panel de Control</span>
+          </button>
+
+          <!-- Nav Item 4: Directorio de Clientes -->
+          <button id="nav-btn-clientes" onclick="switchView('clientes')" title="Directorio Clientes" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400 flex-shrink-0">
+              <i class="fa-solid fa-address-book text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Directorio Clientes</span>
+            <span id="sidebar-badge-clientes-count" class="sidebar-badge text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-mono font-semibold">0</span>
+          </button>
+
+          <!-- Nav Item 5: Clientes Externos -->
+          <button id="nav-btn-clientes-externos" onclick="switchView('clientes-externos')" title="Clientes Externos" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-cyan-400 flex-shrink-0">
+              <i class="fa-solid fa-users-gear text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Clientes Externos</span>
+            <span id="sidebar-badge-clientes-externos" class="sidebar-badge text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono font-semibold border border-cyan-500/30">SOL</span>
+          </button>
+
+          <!-- Nav Item 6: Configuración -->
+          <button id="nav-btn-configuracion" onclick="switchView('configuracion')" title="Configuración" class="sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer">
+            <div class="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center text-amber-400 flex-shrink-0">
+              <i class="fa-solid fa-sliders text-sm"></i>
+            </div>
+            <span class="sidebar-label flex-1 text-left truncate">Configuración</span>
+            <span class="sidebar-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-400 font-semibold border border-amber-500/30">Ticket</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Shift & Operator Session Information Card (Always visible at 100% zoom) -->
+      <div class="sidebar-footer-card p-3 m-3 rounded-2xl bg-slate-900/90 border border-slate-800/80 flex-shrink-0">
+        <div class="sidebar-footer-details flex items-center justify-between mb-1.5">
           <div class="flex items-center space-x-2">
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -261,30 +302,30 @@
           </div>
           <span class="text-[11px] text-slate-400 font-mono font-medium" id="live-time-mini">--:--</span>
         </div>
-        <p class="text-xs text-slate-300 font-medium">Turno Principal • Ventanilla</p>
+        <p class="sidebar-footer-details text-[11px] text-slate-300 font-medium truncate">Turno Principal • Ventanilla</p>
         
         <!-- Datos de Sesión Activa del Operador -->
-        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+        <div class="mt-2 pt-2 border-t border-slate-800 space-y-2">
           <div class="flex items-center space-x-2.5">
-            <div id="sidebar-operador-avatar" class="w-9 h-9 rounded-xl bg-slate-800 text-cyan-400 border border-slate-700 font-bold flex items-center justify-center text-xs shadow-xs flex-shrink-0 transition-colors">
+            <div id="sidebar-operador-avatar" class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-400 border border-slate-700 font-bold flex items-center justify-center text-xs shadow-xs flex-shrink-0 transition-colors">
               A
             </div>
-            <div class="truncate flex-1">
+            <div class="sidebar-footer-details truncate flex-1">
               <span id="sidebar-operador-nombre" class="text-white font-bold text-xs block leading-tight truncate">Alexander Vivar</span>
               <span id="sidebar-operador-rol" class="text-cyan-400 text-[10px] font-semibold block leading-tight truncate mt-0.5">Administrador • Turno Mañana</span>
             </div>
           </div>
 
           <!-- Botón Seguro de Cierre de Sesión -->
-          <div class="pt-1">
+          <div>
             <button 
               type="button" 
               onclick="confirmarCerrarSesionApp()" 
-              class="w-full py-2 px-3 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2 cursor-pointer border border-rose-500/30 shadow-2xs active:scale-[0.98]"
+              class="sidebar-logout-btn w-full py-1.5 px-3 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2 cursor-pointer border border-rose-500/30 shadow-2xs active:scale-[0.98]"
               title="Cerrar sesión actual de caja"
             >
               <i class="fa-solid fa-arrow-right-from-bracket text-xs text-rose-400"></i>
-              <span>Cerrar Sesión</span>
+              <span class="sidebar-label">Cerrar Sesión</span>
             </button>
           </div>
         </div>
@@ -435,7 +476,7 @@
         <!-- ============================================================= -->
         <!-- VISTA 1: RECEPCIÓN Y COBRO                                    -->
         <!-- ============================================================= -->
-        <section id="view-recepcion" class="max-w-5xl mx-auto space-y-8 mt-2">
+        <section id="view-recepcion" class="w-full max-w-[1600px] mx-auto space-y-8 mt-2">
           
           <!-- Banner Resumen de Cabecera -->
           <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200/80 shadow-lg shadow-slate-200/40 flex flex-col md:flex-row md:items-center justify-between gap-5 transition-colors">
@@ -469,29 +510,20 @@
                   </div>
                   <div>
                     <h3 class="text-base font-semibold text-slate-900">Identificación y Registro del Cliente</h3>
-                    <p class="text-xs text-slate-500">Puedes registrar y cobrar ingresando solo el nombre (DNI o RUC es opcional)</p>
+                    <p class="text-xs text-slate-500">Busca un cliente existente o ingresa su nombre para atenderlo (DNI/RUC opcional)</p>
                   </div>
                 </div>
-                <button type="button" onclick="openNewClientModal()" class="text-xs font-semibold text-cyan-700 hover:text-cyan-800 bg-cyan-50 hover:bg-cyan-100 px-3.5 py-2 rounded-xl border border-cyan-200 flex items-center space-x-1.5 transition cursor-pointer">
-                  <i class="fa-solid fa-user-plus text-xs"></i>
-                  <span>Registrar Cliente (Modal)</span>
-                </button>
               </div>
 
               <!-- Formulario de Cliente Flexible: Nombre Principal + DNI/RUC Opcional -->
               <div class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                   
-                  <!-- Campo 1: SOLO NOMBRE (Requerido para cobrar) -->
+                  <!-- Campo 1: NOMBRE -->
                   <div class="md:col-span-7 relative">
-                    <label for="input-cliente-nombre" class="block text-xs font-semibold text-slate-800 mb-1.5 flex items-center justify-between">
-                      <span class="flex items-center">
-                        <i class="fa-solid fa-user-pen text-cyan-600 mr-1.5"></i>
-                        <span>Nombre Completo o Razón Social (Solo Nombre)</span>
-                      </span>
-                      <span class="text-[10px] text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
-                        * Solo se necesita el nombre
-                      </span>
+                    <label for="input-cliente-nombre" class="block text-xs font-semibold text-slate-800 mb-1.5 flex items-center">
+                      <i class="fa-solid fa-user text-cyan-600 mr-1.5"></i>
+                      <span>Nombre Completo o Razón Social</span>
                     </label>
                     <div class="relative">
                       <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -571,7 +603,7 @@
 
                 </div>
 
-                <!-- Barra de Acciones y Clientes Frecuentes con Margen Amplio -->
+                <!-- Barra de Acciones Limpia -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <button 
@@ -580,16 +612,27 @@
                       class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-xs"
                     >
                       <i class="fa-solid fa-check text-[11px] text-emerald-400"></i>
-                      <span>Asignar / Guardar Cliente</span>
+                      <span>Asignar Cliente</span>
                     </button>
                     <button 
                       type="button" 
-                      onclick="switchView('clientes')"
+                      onclick="asignarClienteGenericoSoloNombre()"
                       class="px-3.5 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
-                      title="Ver todos los clientes registrados y gestionar o eliminar clientes"
+                    >
+                      <i class="fa-solid fa-bolt text-[11px] text-cyan-600"></i>
+                      <span>Cliente Rápido (Varios)</span>
+                    </button>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button 
+                      type="button" 
+                      onclick="switchView('clientes')"
+                      class="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                      title="Ir al Directorio de Clientes"
                     >
                       <i class="fa-solid fa-address-book text-[12px] text-cyan-600"></i>
-                      <span>Directorio / Eliminar Clientes</span>
+                      <span>Directorio</span>
                     </button>
                     <button 
                       type="button" 
@@ -597,14 +640,6 @@
                       class="px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-slate-600 text-xs font-medium rounded-xl transition cursor-pointer"
                     >
                       Limpiar
-                    </button>
-                  </div>
-
-                  <!-- Acceso rápido para atención directa -->
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onclick="asignarClienteGenericoSoloNombre()" class="text-[11px] px-3.5 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 rounded-xl border border-cyan-200 font-semibold transition cursor-pointer flex items-center space-x-1.5 shadow-2xs">
-                      <i class="fa-solid fa-user-tag text-[11px]"></i>
-                      <span>Atención Rápida Solo por Nombre</span>
                     </button>
                   </div>
                 </div>
@@ -618,7 +653,7 @@
               </div>
 
               <!-- Ficha de Cliente Seleccionado / Confirmado -->
-              <div id="cliente-preview-card" class="mt-5 p-4.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between transition-colors">
+              <div id="cliente-preview-card" class="mt-5 p-4.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                 <div class="flex items-center space-x-3.5">
                   <div class="w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-cyan-600 shadow-xs">
                     <i class="fa-solid fa-user-check text-base"></i>
@@ -962,7 +997,7 @@
         <!-- ============================================================= -->
         <!-- VISTA 2: CIERRE DE CAJA                                       -->
         <!-- ============================================================= -->
-        <section id="view-cierre" class="max-w-5xl mx-auto space-y-8 mt-2 hidden">
+        <section id="view-cierre" class="w-full max-w-[1600px] mx-auto space-y-8 mt-2 hidden">
 
           <!-- Encabezado del Módulo de Cierre -->
           <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200/80 shadow-lg shadow-slate-200/40 flex flex-col md:flex-row md:items-center justify-between gap-5 transition-colors">
@@ -1395,7 +1430,7 @@
         <!-- ============================================================= -->
         <!-- VISTA 3: PANEL DE CONTROL Y ANALÍTICA (D3.JS)                  -->
         <!-- ============================================================= -->
-        <section id="view-dashboard" class="max-w-5xl mx-auto space-y-8 mt-2 hidden">
+        <section id="view-dashboard" class="w-full max-w-[1600px] mx-auto space-y-8 mt-2 hidden">
 
           <!-- Encabezado del Panel de Control -->
           <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200/80 shadow-lg shadow-slate-200/40 flex flex-col md:flex-row md:items-center justify-between gap-5 transition-colors">
@@ -1404,7 +1439,6 @@
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
                   <i class="fa-solid fa-chart-line mr-1.5 text-[10px]"></i> Analítica Operativa en Tiempo Real
                 </span>
-                <span class="text-xs text-slate-500">• Motor D3.js v7</span>
               </div>
               <h2 class="text-xl md:text-2xl font-bold text-slate-900 mt-2">Panel de Control y Estadísticas</h2>
               <p class="text-sm text-slate-500 mt-1">Comparativa de ingresos por día de la semana y distribución de métodos de pago.</p>
@@ -1564,7 +1598,7 @@
                     </div>
                   </div>
                   <span id="chart-barras-badge" class="inline-flex items-center text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 mr-1.5"></span> Gráfico de Barras D3.js
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 mr-1.5"></span> Ingresos por Día
                   </span>
                 </div>
 
@@ -1594,7 +1628,7 @@
               <div>
                 <div class="flex items-center justify-between pb-4 border-b border-gray-100">
                   <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center text-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-cyan-500/10 text-cyan-600 flex items-center justify-center text-sm">
                       <i class="fa-solid fa-chart-pie"></i>
                     </div>
                     <div>
@@ -1602,9 +1636,6 @@
                       <p class="text-xs text-slate-500" id="chart-pie-subtitulo">Participación por medio de cobro</p>
                     </div>
                   </div>
-                  <span id="chart-pie-badge" class="inline-flex items-center text-[10px] font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                    Gráfico Circular D3.js
-                  </span>
                 </div>
 
                 <!-- Contenedor del Gráfico Circular D3 -->
@@ -1637,7 +1668,7 @@
         <!-- ============================================================= -->
         <!-- MÓDULO 4: DIRECTORIO DE CLIENTES (VISTA / PESTAÑA COMPLETA)   -->
         <!-- ============================================================= -->
-        <section id="view-clientes" class="max-w-5xl mx-auto space-y-8 mt-2 hidden">
+        <section id="view-clientes" class="w-full max-w-[1600px] mx-auto space-y-8 mt-2 hidden">
           
           <!-- Encabezado del Módulo de Clientes -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-gray-200/80">
@@ -1775,28 +1806,28 @@
         <!-- ============================================================= -->
         <!-- MÓDULO 5: CLIENTES EXTERNOS (CRM TRIBUTARIO & CLAVE SOL)     -->
         <!-- ============================================================= -->
-        <section id="view-clientes-externos" class="max-w-6xl mx-auto space-y-6 mt-2 hidden">
+        <section id="view-clientes-externos" class="w-full max-w-[1600px] mx-auto space-y-6 mt-2 hidden">
           
-          <!-- Banner Principal Superior (Estilo CRM Profesional Azul / Púrpura) -->
-          <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-lg relative overflow-hidden">
+          <!-- Banner Principal Superior (Paleta Corporativa BILUZ Slate/Cyan) -->
+          <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#0B0F19] via-slate-900 to-cyan-950 text-white shadow-lg border border-slate-800/80 relative overflow-hidden">
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div class="flex items-center space-x-4">
-                <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl shadow-inner">
-                  <i class="fa-solid fa-users-gear text-white"></i>
+                <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 backdrop-blur-md border border-cyan-400/30 flex items-center justify-center text-2xl shadow-inner">
+                  <i class="fa-solid fa-users-gear text-cyan-400"></i>
                 </div>
                 <div>
-                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-white/20 text-white mb-1.5 border border-white/25">
+                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-cyan-500/20 text-cyan-300 mb-1.5 border border-cyan-400/30">
                     Módulo Exclusivo Clave SOL
                   </div>
                   <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Gestión de Clientes Externos</h2>
-                  <p class="text-xs sm:text-sm text-blue-100 mt-1 max-w-xl">Administra tus empresas, regímenes tributarios, credenciales SOL de SUNAT y enlaces directos a WhatsApp.</p>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">Administra tus empresas, regímenes tributarios, credenciales SOL de SUNAT y enlaces directos a WhatsApp.</p>
                 </div>
               </div>
 
               <!-- KPIs / Badges de Estado Superior -->
               <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-                <div class="px-4 py-2.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-center min-w-[90px]">
-                  <span class="text-[10px] uppercase font-bold text-blue-200 block tracking-wider">Total Filtrado</span>
+                <div class="px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center min-w-[90px]">
+                  <span class="text-[10px] uppercase font-bold text-cyan-300 block tracking-wider">Total Filtrado</span>
                   <span id="ext-kpi-total" class="text-xl font-black font-mono">0</span>
                 </div>
                 <div class="px-4 py-2.5 rounded-2xl bg-emerald-500/25 backdrop-blur-md border border-emerald-400/40 text-center min-w-[90px]">
@@ -1848,30 +1879,16 @@
                   <option value="09">Setiembre</option>
                 </select>
 
-                <select id="ext-select-anio" onchange="filtrarModuloClientesExternos()" class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <select id="ext-select-anio" onchange="filtrarModuloClientesExternos()" class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer">
                   <option value="2026" selected>2026</option>
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                 </select>
 
-                <select id="ext-filtro-regimen" onchange="filtrarModuloClientesExternos()" class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                  <option value="todos">Régimen: Todos</option>
-                  <option value="NRUS">NRUS</option>
-                  <option value="RER">RER</option>
-                  <option value="RMT">MYPE Tributario</option>
-                  <option value="RG">General</option>
-                </select>
-
-                <select id="ext-filtro-detraccion" onchange="filtrarModuloClientesExternos()" class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                  <option value="todos">Detracción: Todos</option>
-                  <option value="con">Con Detracción</option>
-                  <option value="sin">Sin Detracción</option>
-                </select>
-
                 <button 
                   type="button" 
                   onclick="exportarClientesExternosExcel()" 
-                  class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+                  class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
                   title="Descargar padrón en formato Excel / CSV"
                 >
                   <i class="fa-solid fa-file-excel text-emerald-600"></i>
@@ -1881,10 +1898,10 @@
                 <button 
                   type="button" 
                   onclick="abrirModalNuevoClienteExterno()" 
-                  class="px-4.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-2 cursor-pointer shadow-md hover:shadow-blue-500/20 active:scale-95"
+                  class="px-4 py-2.5 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl transition inline-flex items-center justify-center space-x-2 cursor-pointer shadow-md hover:shadow-cyan-900/20 active:scale-95 whitespace-nowrap"
                 >
-                  <i class="fa-solid fa-plus text-[10px]"></i>
-                  <span>+ Nuevo Cliente</span>
+                  <i class="fa-solid fa-plus text-[11px] text-cyan-400"></i>
+                  <span>Nuevo Cliente</span>
                 </button>
               </div>
 
@@ -1895,7 +1912,7 @@
               <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-400 font-bold border-b border-slate-200/80">
                   <tr>
-                    <th scope="col" class="py-3.5 px-4 text-center w-12"># Dig</th>
+                    <th scope="col" class="py-3.5 px-4 text-center w-12">#</th>
                     <th scope="col" class="py-3.5 px-4">Cliente / RUC & WhatsApp</th>
                     <th scope="col" class="py-3.5 px-4">Régimen</th>
                     <th scope="col" class="py-3.5 px-4">Servicios Activos</th>
@@ -1927,7 +1944,7 @@
         <!-- ============================================================= -->
         <!-- MÓDULO 6: CONFIGURACIÓN (EDITOR DE TICKET Y PLANTILLAS)      -->
         <!-- ============================================================= -->
-        <section id="view-configuracion" class="max-w-5xl mx-auto space-y-6 mt-2 hidden">
+        <section id="view-configuracion" class="w-full max-w-[1600px] mx-auto space-y-6 mt-2 hidden">
           
           <!-- Encabezado del Módulo -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-gray-200/80">
@@ -1960,6 +1977,66 @@
             </div>
           </div>
 
+          <!-- Selector Rápido de Cliente / Ticket para Edición en Vivo -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-gray-200/80">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 flex items-center justify-center text-xs flex-shrink-0">
+                  <i class="fa-solid fa-ticket"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Cliente / Comprobante en Vista Previa</span>
+                  <span class="text-[11px] text-slate-500">Selecciona un cliente o movimiento para editar su ticket en tiempo real</span>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 md:max-w-xl">
+                <div class="relative flex-1">
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-[11px]"></i>
+                  <input
+                    type="text"
+                    id="cfg-buscar-cliente-ticket"
+                    oninput="poblarSelectorTicketConfig(this.value)"
+                    placeholder="Filtrar cliente o ticket..."
+                    class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition"
+                  />
+                </div>
+                <select
+                  id="cfg-selector-cliente-ticket"
+                  onchange="seleccionarClienteTicketConfig(this.value)"
+                  class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer sm:max-w-[260px]"
+                >
+                  <option value="">Público General (Muestra)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Campos rápidos editables del comprobante seleccionado -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cliente en Ticket</label>
+                <input type="text" id="cfg-preview-cliente" oninput="actualizarLiveTicketPreview()" value="Público General" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Documento (DNI/RUC)</label>
+                <input type="text" id="cfg-preview-doc" oninput="actualizarLiveTicketPreview()" value="Sin Documento" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Servicio</label>
+                <input type="text" id="cfg-preview-servicio" oninput="actualizarLiveTicketPreview()" value="Atención Contable" class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Método</label>
+                  <input type="text" id="cfg-preview-metodo" oninput="actualizarLiveTicketPreview()" value="Efectivo" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Monto (S/)</label>
+                  <input type="number" step="0.50" min="0" id="cfg-preview-monto" oninput="actualizarLiveTicketPreview()" value="50.00" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono font-bold" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Grid: Formulario Editable a la izquierda + Live Ticket Preview a la derecha -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
@@ -1979,7 +2056,6 @@
                     placeholder="BILUZ" 
                     class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-semibold"
                   />
-                  <p class="text-[10px] text-slate-400 mt-0.5">Por requerimiento oficial: Mostrar BILUZ (sin S.A.C.).</p>
                 </div>
 
                 <div>
@@ -1995,7 +2071,6 @@
                     placeholder="20611276428" 
                     class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-mono font-bold"
                   />
-                  <p class="text-[10px] text-slate-400 mt-0.5">RUC oficial: 20611276428.</p>
                 </div>
               </div>
 
@@ -2068,7 +2143,6 @@
                   placeholder="BILUZ" 
                   class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-semibold"
                 />
-                <p class="text-[10px] text-slate-400 mt-0.5">Pie de página simplificado: muestra solo BILUZ.</p>
               </div>
 
               <!-- Interruptores de Elementos -->
@@ -2098,28 +2172,28 @@
 
             </div>
 
-            <!-- Vista Previa en Vivo (5 Columnas) -->
+            <!-- Vista Previa (5 Columnas) -->
             <div class="lg:col-span-5 flex flex-col items-center">
               <div class="w-full sticky top-4">
                 <div class="flex items-center justify-between mb-3 px-2">
                   <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
-                    Vista Previa en Vivo (80mm)
+                    VISTA PREVIA
                   </span>
                   <div class="flex items-center space-x-1.5">
                     <button 
                       type="button" 
-                      onclick="imprimirTicketActual()" 
-                      class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg shadow-2xs transition"
-                      title="Imprimir muestra"
+                      onclick="imprimirTicketVistaPrevia()" 
+                      class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg shadow-2xs transition cursor-pointer"
+                      title="Imprimir muestra térmica 80mm"
                     >
                       <i class="fa-solid fa-print mr-1"></i> Probar
                     </button>
                     <button 
                       type="button" 
-                      onclick="descargarTicketPDFActual()" 
-                      class="px-2.5 py-1 text-[11px] font-semibold bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-lg shadow-2xs transition"
-                      title="Descargar PDF de muestra"
+                      onclick="descargarTicketPDFVistaPrevia()" 
+                      class="px-2.5 py-1 text-[11px] font-semibold bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-lg shadow-2xs transition cursor-pointer"
+                      title="Descargar PDF de vista previa"
                     >
                       <i class="fa-solid fa-file-pdf mr-1"></i> PDF
                     </button>
@@ -2136,43 +2210,44 @@
                     <p id="preview-empresa-subtitulo" class="text-[10px] text-slate-500">Estudio Contable y Soluciones Digitales</p>
                     <p id="preview-empresa-ruc" class="text-[10px] text-slate-600 font-bold mt-0.5 font-mono">RUC: 20611276428</p>
                     <p id="preview-empresa-direccion" class="text-[9px] text-slate-400">Ventanilla Principal de Atención</p>
+                    <p id="preview-empresa-telefono" class="text-[9px] text-slate-400">Tel: 974 595 154</p>
                   </div>
 
                   <div class="text-center py-1 border-b border-dashed border-slate-300">
                     <span id="preview-ticket-titulo" class="text-[11px] font-bold text-slate-900 block">TICKET DE ATENCIÓN Y COBRO</span>
-                    <span class="text-xs font-bold text-cyan-600 font-mono">OP-0001</span>
+                    <span id="preview-ticket-id" class="text-xs font-bold text-cyan-600 font-mono">OP-0001</span>
                   </div>
 
                   <div class="space-y-1.5 text-[11px] text-slate-700">
                     <div class="flex justify-between">
                       <span class="text-slate-400">Fecha y Hora:</span>
-                      <span class="font-bold">22/10/2026 14:30</span>
+                      <span id="preview-ticket-fecha" class="font-bold">22/10/2026 14:30</span>
                     </div>
                     <div id="preview-row-cajero" class="flex justify-between">
                       <span class="text-slate-400">Cajero(a):</span>
-                      <span class="font-bold">Alexander Vivar (Turno Mañana)</span>
+                      <span id="preview-ticket-cajero" class="font-bold">Alexander Vivar (Turno Mañana)</span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-slate-400">Cliente:</span>
-                      <span class="font-bold truncate max-w-[150px]">Público General</span>
+                      <span id="preview-ticket-cliente" class="font-bold truncate max-w-[160px]">Público General</span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-slate-400">Documento:</span>
-                      <span class="font-bold">Sin Documento</span>
+                      <span id="preview-ticket-doc" class="font-bold">Sin Documento</span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-slate-400">Servicio:</span>
-                      <span class="font-bold truncate max-w-[150px]">Atención Contable</span>
+                      <span id="preview-ticket-servicio" class="font-bold truncate max-w-[160px]">Atención Contable</span>
                     </div>
                     <div id="preview-row-metodo" class="flex justify-between">
                       <span class="text-slate-400">Método de Pago:</span>
-                      <span class="font-bold text-cyan-700">Efectivo</span>
+                      <span id="preview-ticket-metodo" class="font-bold text-cyan-700">Efectivo</span>
                     </div>
                   </div>
 
                   <div class="pt-2 border-t-2 border-slate-800 flex justify-between items-center text-sm font-black">
                     <span>TOTAL PAGADO:</span>
-                    <span class="text-cyan-700 font-mono text-base">S/ 50.00</span>
+                    <span id="preview-ticket-total" class="text-cyan-700 font-mono text-base">S/ 50.00</span>
                   </div>
 
                   <div class="text-center pt-3 border-t border-dashed border-slate-300 space-y-1">
@@ -2204,8 +2279,8 @@
               <i class="fa-solid fa-user-plus"></i>
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900">Registrar Cliente</h3>
-              <p class="text-xs text-slate-500">Solo necesitas el nombre para guardarlo y cobrar</p>
+              <h3 class="text-base font-bold text-slate-900">Nuevo Cliente</h3>
+              <p class="text-xs text-slate-500">Completa los datos para registrarlo en el directorio</p>
             </div>
           </div>
           <button type="button" onclick="closeModal('modal-nuevo-cliente')" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-gray-100 transition cursor-pointer">
@@ -2215,21 +2290,20 @@
 
         <form id="form-nuevo-cliente" onsubmit="event.preventDefault(); guardarNuevoCliente();" class="space-y-4">
           
-          <!-- Modalidad de Registro con Radio Buttons -->
+          <!-- Modalidad de Registro -->
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-2">Modalidad de Registro</label>
             <div class="grid grid-cols-3 gap-2">
-              <label class="flex flex-col items-center justify-center p-2.5 border border-cyan-300 bg-cyan-50/70 rounded-2xl cursor-pointer hover:bg-cyan-50 text-xs font-medium text-cyan-950 transition text-center shadow-xs">
+              <label class="flex flex-col items-center justify-center p-2.5 border border-cyan-300 bg-cyan-50/60 rounded-2xl cursor-pointer hover:bg-cyan-50 text-xs font-medium text-slate-900 transition text-center shadow-2xs">
                 <input type="radio" name="modalTipoPersona" value="NOMBRE_SOLO" checked onchange="toggleModalTipoCliente('NOMBRE_SOLO')" class="text-cyan-600 focus:ring-cyan-500 mb-1" />
                 <span class="text-xs font-bold">Solo Nombre</span>
-                <span class="text-[10px] text-cyan-700 font-normal">Sin DNI ni RUC</span>
               </label>
-              <label class="flex flex-col items-center justify-center p-2.5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 text-xs font-medium text-slate-800 transition text-center shadow-xs">
+              <label class="flex flex-col items-center justify-center p-2.5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 text-xs font-medium text-slate-800 transition text-center shadow-2xs">
                 <input type="radio" name="modalTipoPersona" value="DNI" onchange="toggleModalTipoCliente('DNI')" class="text-cyan-600 focus:ring-cyan-500 mb-1" />
                 <span class="text-xs font-bold">Con DNI</span>
                 <span class="text-[10px] text-slate-400 font-normal">Persona Natural</span>
               </label>
-              <label class="flex flex-col items-center justify-center p-2.5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 text-xs font-medium text-slate-800 transition text-center shadow-xs">
+              <label class="flex flex-col items-center justify-center p-2.5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 text-xs font-medium text-slate-800 transition text-center shadow-2xs">
                 <input type="radio" name="modalTipoPersona" value="RUC" onchange="toggleModalTipoCliente('RUC')" class="text-cyan-600 focus:ring-cyan-500 mb-1" />
                 <span class="text-xs font-bold">Con RUC</span>
                 <span class="text-[10px] text-slate-400 font-normal">Empresa Jurídica</span>
@@ -2237,38 +2311,29 @@
             </div>
           </div>
 
-          <!-- CAMPO PRINCIPAL: SOLO NOMBRE (ÚNICO OBLIGATORIO) -->
-          <div class="p-3.5 bg-cyan-50/50 rounded-2xl border border-cyan-200/80 space-y-2">
-            <label for="modal-nombre" class="block text-xs font-bold text-slate-900 flex items-center justify-between">
-              <span class="flex items-center">
-                <i class="fa-solid fa-user-tag text-cyan-600 mr-2 text-sm"></i>
-                <span>Solo Nombre del Cliente</span>
-              </span>
-              <span class="text-[10px] text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300 font-bold">
-                ✓ Único Campo Obligatorio
-              </span>
+          <!-- CAMPO PRINCIPAL: NOMBRE COMPLETO -->
+          <div class="space-y-1.5">
+            <label for="modal-nombre" class="block text-xs font-semibold text-slate-700">
+              Nombre Completo o Razón Social <span class="text-rose-500">*</span>
             </label>
             <input 
               type="text" 
               id="modal-nombre" 
               required 
-              placeholder="Ingresa aquí solo el nombre (ej. Juan Carlos Morales)..." 
-              class="w-full px-4 py-3 text-xs bg-white text-slate-900 font-medium border border-cyan-300 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 transition shadow-xs" 
+              placeholder="Ej. Carlos Alberto Mendoza Ramos" 
+              class="w-full px-4 py-2.5 text-xs bg-gray-50 focus:bg-white text-slate-900 font-medium border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 transition shadow-2xs" 
             />
-            <p class="text-[11px] text-cyan-900/90 font-medium">
-              Al escribir el nombre ya puedes guardar al cliente de inmediato, sin necesidad de agregar DNI ni RUC.
-            </p>
           </div>
 
-          <!-- CAMPO OPCIONAL: DNI O RUC (PUEDE QUEDAR TOTALMENTE VACÍO) -->
-          <div id="wrapper-modal-doc" class="space-y-1.5">
+          <!-- CAMPO DOCUMENTO: DNI O RUC (OCULTO EN MODALIDAD SOLO NOMBRE) -->
+          <div id="wrapper-modal-doc" class="hidden space-y-1.5">
             <label for="modal-doc" class="block text-xs font-semibold text-slate-700 flex items-center justify-between">
               <span id="label-modal-doc" class="flex items-center">
-                <i class="fa-solid fa-id-card text-slate-400 mr-1.5"></i>
-                <span>Número de Documento (DNI o RUC)</span>
+                <i class="fa-solid fa-id-card text-cyan-600 mr-1.5"></i>
+                <span>Número de Documento</span>
               </span>
               <span id="label-modal-doc-req" class="text-[10px] text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full font-normal">
-                Opcional • Puedes dejarlo vacío
+                8 dígitos
               </span>
             </label>
             <input 
@@ -2279,8 +2344,8 @@
               maxlength="11"
               onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
               oninput="this.value = this.value.replace(/\D/g, '').slice(0, this.maxLength || 11);"
-              placeholder="Opcional (Dejar en blanco si es cliente solo por nombre)" 
-              class="w-full px-4 py-2.5 text-xs bg-gray-50 text-slate-900 font-mono border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-500 transition shadow-xs" 
+              placeholder="Ingresa el número de documento" 
+              class="w-full px-4 py-2.5 text-xs bg-gray-50 focus:bg-white text-slate-900 font-mono border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-500 transition shadow-2xs" 
             />
           </div>
 
@@ -2799,11 +2864,12 @@
                 />
                 <button 
                   type="button" 
-                  onclick="consultarRucExternoSimulado()" 
-                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-blue-600 hover:text-blue-800 cursor-pointer"
-                  title="Consultar / Autocompletar RUC"
+                  id="btn-consultar-ruc-externo"
+                  onclick="consultarRucExterno()" 
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-cyan-600 hover:text-cyan-800 cursor-pointer"
+                  title="Consultar / Autocompletar RUC en SUNAT"
                 >
-                  <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                  <i id="icon-consultar-ruc-externo" class="fa-solid fa-magnifying-glass text-xs"></i>
                 </button>
               </div>
             </div>
@@ -2882,15 +2948,13 @@
                 <input 
                   type="text" 
                   id="ext-cli-telefono" 
-                  inputmode="numeric"
-                  pattern="[0-9]*"
-                  maxlength="9"
-                  onkeydown="if(!/^[0-9]$/.test(event.key) && !['Backspace','Tab','Delete','ArrowLeft','ArrowRight','Home','End'].includes(event.key) && !(event.ctrlKey || event.metaKey)) event.preventDefault();"
-                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 9);"
-                  placeholder="9 dígitos (Ej: 974595154)" 
+                  inputmode="tel"
+                  oninput="validarInputTelefonoExterno(this)"
+                  placeholder="Ej: 974595154 o +51 974595154" 
                   class="w-full pl-9 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
+              <p id="ext-cli-telefono-error" class="hidden text-[11px] text-rose-600 font-semibold mb-1.5"></p>
 
               <!-- Píldoras de Prefijos Rápidos (Matching Screenshot 1) -->
               <div class="flex flex-wrap items-center gap-1 text-[10px]">
@@ -2990,19 +3054,11 @@
               <span>Adicionales</span>
             </div>
 
-            <!-- Adicionales: AFP Net y Cuenta Detracción -->
+            <!-- Adicionales: Cuenta Detracción -->
             <div class="space-y-2.5">
-              <label class="flex items-center space-x-3 p-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 hover:bg-slate-100/70 transition cursor-pointer">
-                <input type="checkbox" id="ext-serv-afp" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
-                <div class="flex-1">
-                  <span class="text-xs font-bold text-slate-800 block">AFP Net</span>
-                  <span class="text-[10px] text-slate-500">Declaración y pago previsional</span>
-                </div>
-              </label>
-
               <div class="p-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 space-y-2">
                 <label class="flex items-center space-x-3 cursor-pointer">
-                  <input type="checkbox" id="ext-serv-detraccion" onchange="toggleDetraccionInput(this.checked)" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+                  <input type="checkbox" id="ext-serv-detraccion" onchange="toggleDetraccionInput(this.checked)" class="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500" />
                   <span class="text-xs font-bold text-slate-800">Cuenta Detracción</span>
                 </label>
                 <div id="wrapper-input-detraccion" class="hidden pt-1">
@@ -3151,29 +3207,31 @@
             <span>Copiar Todo</span>
           </button>
 
-          <!-- Enlaces Directos a SUNAT (Matching Screenshot 2) -->
+          <!-- Enlaces Directos a SUNAT -->
           <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
             <a 
-              href="https://e-menu.sunat.gob.pe/cl-ti-itmenu/MenuInternet.htm" 
+              href="https://api-seguridad.sunat.gob.pe/v1/clientessol/4f3b88b3-d9d6-402a-b85d-6a0bc857712a/oauth2/loginMenuSol?originalUrl=https://e-menu.sunat.gob.pe/cl-ti-itmenu/MenuInternet.htm&state=s" 
               target="_blank" 
               rel="noopener noreferrer"
-              class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition"
+              onclick="abrirPortalSunatConCopia(event, this.href)"
+              class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-cyan-700 transition"
             >
               <span class="flex items-center space-x-2">
-                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-blue-500"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-cyan-600"></i>
                 <span class="font-semibold">Trámites y Consultas - SIRE SUNAT</span>
               </span>
               <i class="fa-solid fa-angle-right text-[10px] text-slate-300"></i>
             </a>
 
             <a 
-              href="https://declara.sunat.gob.pe/" 
+              href="https://api-seguridad.sunat.gob.pe/v1/clientessol/b6474e23-8a3b-415a-b301-e88a67a3e875/oauth2/loginMenuSol?originalUrl=https://e-plataformaunica.sunat.gob.pe/cl-ti-itmenu2/MenuInternet.htm" 
               target="_blank" 
               rel="noopener noreferrer"
-              class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition"
+              onclick="abrirPortalSunatConCopia(event, this.href)"
+              class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-cyan-700 transition"
             >
               <span class="flex items-center space-x-2">
-                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-blue-500"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-cyan-600"></i>
                 <span class="font-semibold">Declaraciones y Pagos - PDT 621 SUNAT</span>
               </span>
               <i class="fa-solid fa-angle-right text-[10px] text-slate-300"></i>
@@ -4059,7 +4117,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
             supabaseConectado = true;
             setSupabaseBadge('online', 'En Línea');
-            console.log("☁️ Supabase Cloud conectado exitosamente:", config.url);
 
             // Iniciar Realtime y sincronizar datos
             iniciarSupabaseRealtime();
@@ -4355,7 +4412,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }], { onConflict: 'id' });
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cobro guardado en Supabase:", op.id);
         } catch (e) {
           console.error("Error al guardar cobro en Supabase:", e);
           setSupabaseBadge('offline', 'Guardado Local');
@@ -4412,7 +4468,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }], { onConflict: 'id' });
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Gasto menor guardado en Supabase:", gasto.id);
         } catch (e) {
           console.error("Error al guardar gasto en Supabase:", e);
         }
@@ -4520,7 +4575,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cliente de ventanilla guardado en Supabase:", cliente.nombre, cliente.codigo);
         } catch(e) {
           console.warn("No se pudo sincronizar cliente en Supabase:", e);
           setSupabaseBadge('online', 'En Línea');
@@ -4555,7 +4609,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           }
 
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cliente eliminado de Supabase:", nomVal || id || docVal);
         } catch(e) {
           console.error("Error al eliminar cliente de Supabase:", e);
           setSupabaseBadge('online', 'En Línea');
@@ -4600,7 +4653,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
 
           if (error) throw error;
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cliente externo sincronizado en Supabase:", cli.ruc, cli.id);
         } catch(e) {
           console.error("Error al sincronizar cliente externo en Supabase:", e);
           setSupabaseBadge('online', 'En Línea');
@@ -4619,7 +4671,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
             await supabaseClient.from('clientes_externos').delete().eq('ruc', ruc);
           }
           setSupabaseBadge('online', 'En Línea');
-          console.log("☁️ Cliente externo eliminado de Supabase:", id, ruc);
         } catch(e) {
           console.error("Error al eliminar cliente externo en Supabase:", e);
           setSupabaseBadge('online', 'En Línea');
@@ -4719,8 +4770,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
               }
             })
             .subscribe();
-
-          console.log("⚡ Canal de sincronización en tiempo real suscrito.");
         } catch(e) {
           console.warn("No se pudo iniciar canal Realtime:", e);
         }
@@ -4849,11 +4898,24 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         return 'recepcion';
       }
 
+      function destruirSesionActiva() {
+        try {
+          if (state.sesionIniciada && typeof guardarDatosDeOperador === 'function') {
+            guardarDatosDeOperador(state.operadorActivo?.id);
+          }
+          localStorage.removeItem('sira_caja_sesion_activa');
+          sessionStorage.removeItem('sira_sesion_iniciada');
+        } catch (_) {}
+        state.sesionIniciada = false;
+      }
+      window.destruirSesionActiva = destruirSesionActiva;
+
       function switchView(viewName, updateUrl = true) {
         if (typeof toggleMobileSidebar === 'function') {
           toggleMobileSidebar(false);
         }
         if (viewName === 'login') {
+          destruirSesionActiva();
           abrirModalSesion(true);
           return;
         }
@@ -4875,8 +4937,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         const headerTitle = document.getElementById('page-header-title');
         const headerSubtitle = document.getElementById('page-header-subtitle');
 
-        const navInactiveClass = "w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer";
-        const navActiveClass = "w-full flex items-center space-x-3.5 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200 active-nav cursor-pointer";
+        const navInactiveClass = "sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200 cursor-pointer";
+        const navActiveClass = "sidebar-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 active-nav cursor-pointer";
 
         // Resetear visibilidad de contenedores
         if (viewRecepcion) viewRecepcion.classList.add('hidden');
@@ -4912,7 +4974,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           if (viewDashboard) viewDashboard.classList.remove('hidden');
           if (navBtnDashboard) navBtnDashboard.className = navActiveClass;
           if (headerTitle) headerTitle.innerText = "Panel de Control y Analítica";
-          if (headerSubtitle) headerSubtitle.innerText = "Métricas de ingresos semanales y distribución de medios de pago (D3.js)";
+          if (headerSubtitle) headerSubtitle.innerText = "Métricas de ingresos semanales y distribución de medios de pago";
 
           renderDashboardCharts();
         } else if (viewName === 'clientes') {
@@ -5304,24 +5366,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         seleccionarFecha(getFechaISO(0), true);
       }
 
-      function abrirSelectorFecha() {
-        const input = document.getElementById('header-calendar-input');
-        if (input) {
-          input.max = getFechaISO(0);
-          try {
-            if (typeof input.showPicker === 'function') {
-              input.showPicker();
-            } else {
-              input.focus();
-              input.click();
-            }
-          } catch (e) {
-            input.focus();
-            input.click();
-          }
-        }
-      }
-
       function onFechaSeleccionada(val) {
         const fecha = (typeof val === 'string') ? val : (val && val.target ? val.target.value : null);
         if (fecha) {
@@ -5595,6 +5639,15 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
                   >
                     <i class="fa-solid fa-cash-register text-[10px]"></i>
                     <span>Atender</span>
+                  </button>
+                  <button 
+                    type="button" 
+                    onclick="editarTicketDesdeDirectorio('${safeKey}', '${safeDoc}', '${safeName}')" 
+                    class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition shadow-xs flex items-center space-x-1 cursor-pointer"
+                    title="Editar comprobante/ticket de este cliente"
+                  >
+                    <i class="fa-solid fa-ticket text-[10px] text-amber-400"></i>
+                    <span>Editar Ticket</span>
                   </button>
                   <button 
                     type="button" 
@@ -6036,13 +6089,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         mostrarToast("Campos de cliente limpiados.", "info");
       }
 
-      function cargarClienteDemo(doc) {
-        if (state.clientesDemo[doc]) {
-          seleccionarClienteObj(state.clientesDemo[doc]);
-          mostrarToast(`Cliente "${state.clientesDemo[doc].nombre}" cargado.`, "success");
-        }
-      }
-
       function openNewClientModal() {
         document.getElementById('modal-nuevo-cliente').classList.remove('hidden');
         const nombreVal = document.getElementById('input-cliente-nombre')?.value.trim() || '';
@@ -6060,36 +6106,31 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       }
 
       function toggleModalTipoCliente(tipo) {
+        const wrapperDoc = document.getElementById('wrapper-modal-doc');
         const labelReq = document.getElementById('label-modal-doc-req');
         const inputDoc = document.getElementById('modal-doc');
         if (tipo === 'NOMBRE_SOLO') {
-          if (labelReq) labelReq.innerText = "No requerido (opcional)";
+          if (wrapperDoc) wrapperDoc.classList.add('hidden');
           if (inputDoc) {
-            inputDoc.placeholder = "Opcional (Dejar en blanco si solo es nombre)";
+            inputDoc.value = '';
             inputDoc.required = false;
           }
         } else if (tipo === 'DNI') {
-          if (labelReq) labelReq.innerText = "8 dígitos requeridos";
+          if (wrapperDoc) wrapperDoc.classList.remove('hidden');
+          if (labelReq) labelReq.innerText = "8 dígitos";
           if (inputDoc) {
             inputDoc.placeholder = "8 dígitos DNI";
             inputDoc.maxLength = 8;
             inputDoc.required = false;
           }
         } else if (tipo === 'RUC') {
-          if (labelReq) labelReq.innerText = "11 dígitos requeridos";
+          if (wrapperDoc) wrapperDoc.classList.remove('hidden');
+          if (labelReq) labelReq.innerText = "11 dígitos";
           if (inputDoc) {
             inputDoc.placeholder = "11 dígitos RUC";
             inputDoc.maxLength = 11;
             inputDoc.required = false;
           }
-        }
-      }
-
-      function toggleModalDocLength(maxLen) {
-        const input = document.getElementById('modal-doc');
-        if (input) {
-          input.maxLength = maxLen;
-          input.placeholder = maxLen === 8 ? '8 dígitos DNI' : '11 dígitos RUC';
         }
       }
 
@@ -7512,14 +7553,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         return { datosBarras, datosMetodos, esHistorico: isHistorico };
       }
 
-      function getWeeklyDataForD3() {
-        return getDashboardPeriodData().datosBarras;
-      }
-
-      function getPaymentMethodsForD3() {
-        return getDashboardPeriodData().datosMetodos;
-      }
-
       function renderDashboardCharts() {
         if (typeof d3 === 'undefined') {
           console.warn('D3.js no se encuentra disponible.');
@@ -7613,12 +7646,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }
 
         const chartPieSubtitulo = document.getElementById('chart-pie-subtitulo');
-        const chartPieBadge = document.getElementById('chart-pie-badge');
         if (chartPieSubtitulo) {
           chartPieSubtitulo.innerText = esHistorico ? 'Distribución histórica consolidada de medios de cobro' : 'Participación por medio de cobro';
-        }
-        if (chartPieBadge) {
-          chartPieBadge.innerText = esHistorico ? 'Gráfico Circular • Histórico BILUZ' : 'Gráfico Circular D3.js';
         }
 
         // Renderizar ambos gráficos interactivos con D3.js
@@ -7894,43 +7923,49 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
           .outerRadius(radius + 7)
           .cornerRadius(5);
 
-        const arcs = svg.selectAll('.arc')
-          .data(pie(data))
-          .enter()
-          .append('g')
-          .attr('class', 'arc');
+        if (totalMonto <= 0) {
+          svg.append('path')
+            .attr('d', d3.arc()({ innerRadius, outerRadius: radius, startAngle: 0, endAngle: Math.PI * 2 }))
+            .attr('fill', '#e2e8f0');
+        } else {
+          const arcs = svg.selectAll('.arc')
+            .data(pie(data))
+            .enter()
+            .append('g')
+            .attr('class', 'arc');
 
-        arcs.append('path')
-          .attr('d', arc)
-          .attr('fill', d => d.data.color)
-          .attr('class', 'cursor-pointer transition-all duration-150')
-          .style('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.06))')
-          .on('mouseover', function(event, d) {
-            d3.select(this)
-              .transition().duration(100)
-              .attr('d', arcHover)
-              .style('filter', 'drop-shadow(0 6px 12px rgba(0,0,0,0.18))');
+          arcs.append('path')
+            .attr('d', arc)
+            .attr('fill', d => d.data.color)
+            .attr('class', 'cursor-pointer transition-all duration-150')
+            .style('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.06))')
+            .on('mouseover', function(event, d) {
+              d3.select(this)
+                .transition().duration(100)
+                .attr('d', arcHover)
+                .style('filter', 'drop-shadow(0 6px 12px rgba(0,0,0,0.18))');
 
-            const periodoLabel = isHistorico ? 'Histórico BILUZ' : 'Semana Actual';
-            tooltip.transition().duration(120).style('opacity', 1);
-            tooltip.html(`
-              <div class="font-bold text-xs" style="color:${d.data.color}">${d.data.metodo} (${periodoLabel})</div>
-              <div class="text-sm font-extrabold text-white mt-0.5">S/ ${d.data.monto.toLocaleString('es-PE', { minimumFractionDigits: 2 })}</div>
-              <div class="text-[10px] text-slate-300 mt-0.5">${d.data.porcentaje.toFixed(1)}% del total (${d.data.count} cobros)</div>
-            `)
-            .style('left', `${event.offsetX + 12}px`)
-            .style('top', `${event.offsetY - 25}px`);
-          })
-          .on('mousemove', function(event) {
-            tooltip.style('left', `${event.offsetX + 12}px`).style('top', `${event.offsetY - 25}px`);
-          })
-          .on('mouseout', function() {
-            d3.select(this)
-              .transition().duration(100)
-              .attr('d', arc)
-              .style('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.06))');
-            tooltip.transition().duration(120).style('opacity', 0);
-          });
+              const periodoLabel = isHistorico ? 'Histórico BILUZ' : 'Semana Actual';
+              tooltip.transition().duration(120).style('opacity', 1);
+              tooltip.html(`
+                <div class="font-bold text-xs" style="color:${d.data.color}">${d.data.metodo} (${periodoLabel})</div>
+                <div class="text-sm font-extrabold text-white mt-0.5">S/ ${d.data.monto.toLocaleString('es-PE', { minimumFractionDigits: 2 })}</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">${d.data.porcentaje.toFixed(1)}% del total (${d.data.count} cobros)</div>
+              `)
+              .style('left', `${event.offsetX + 12}px`)
+              .style('top', `${event.offsetY - 25}px`);
+            })
+            .on('mousemove', function(event) {
+              tooltip.style('left', `${event.offsetX + 12}px`).style('top', `${event.offsetY - 25}px`);
+            })
+            .on('mouseout', function() {
+              d3.select(this)
+                .transition().duration(100)
+                .attr('d', arc)
+                .style('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.06))');
+              tooltip.transition().duration(120).style('opacity', 0);
+            });
+        }
 
         // Texto central del Donut D3
         svg.append('text')
@@ -8593,14 +8628,16 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       window.generarTicketPDF = generarTicketPDF;
 
       function descargarTicketPDFActual() {
-        const m = state.ticketActual || (state.movimientos && state.movimientos[0]);
-        if (!m) {
-          mostrarToast("No hay comprobante disponible para descargar.", "warning");
-          return;
-        }
+        const m = state.ticketActual || (state.movimientos && state.movimientos[0]) || obtenerDatosTicketVistaPrevia();
         generarTicketPDF(m);
       }
       window.descargarTicketPDFActual = descargarTicketPDFActual;
+
+      function descargarTicketPDFVistaPrevia() {
+        const m = obtenerDatosTicketVistaPrevia();
+        generarTicketPDF(m);
+      }
+      window.descargarTicketPDFVistaPrevia = descargarTicketPDFVistaPrevia;
 
       function descargarTicketPDFDirecto(id) {
         const item = state.movimientos.find(x => x.id === id);
@@ -9415,11 +9452,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
       }
 
       function imprimirTicketActual() {
-        const m = state.ticketActual || (state.movimientos && state.movimientos[0]);
-        if (!m) {
-          mostrarToast("No hay comprobante para imprimir", "warning");
-          return;
-        }
+        const m = state.ticketActual || (state.movimientos && state.movimientos[0]) || obtenerDatosTicketVistaPrevia();
         actualizarTicketImpresionDOM(m);
         document.body.classList.add('imprimiendo-ticket');
         window.print();
@@ -9428,6 +9461,17 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.ticket_config;`;
         }, 1200);
       }
       window.imprimirTicketActual = imprimirTicketActual;
+
+      function imprimirTicketVistaPrevia() {
+        const m = obtenerDatosTicketVistaPrevia();
+        actualizarTicketImpresionDOM(m);
+        document.body.classList.add('imprimiendo-ticket');
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('imprimiendo-ticket');
+        }, 1200);
+      }
+      window.imprimirTicketVistaPrevia = imprimirTicketVistaPrevia;
 
       function copiarTicketWhatsApp() {
         const m = state.ticketActual || (state.movimientos && state.movimientos[0]);
@@ -9821,15 +9865,9 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
 
         const inputBusqueda = document.getElementById('ext-input-busqueda');
         const query = (inputBusqueda?.value || '').trim().toLowerCase();
-        const filtroRegimen = document.getElementById('ext-filtro-regimen')?.value || 'todos';
-        const filtroDetraccion = document.getElementById('ext-filtro-detraccion')?.value || 'todos';
 
         // Filtrar lista
         const filtrados = (state.clientesExternos || []).filter(c => {
-          if (filtroRegimen !== 'todos' && c.regimen !== filtroRegimen) return false;
-          if (filtroDetraccion === 'con' && (!c.servicios?.detraccion && !c.detraccionNum)) return false;
-          if (filtroDetraccion === 'sin' && (c.servicios?.detraccion || c.detraccionNum)) return false;
-
           if (!query) return true;
           const ruc = (c.ruc || '').toLowerCase();
           const razon = (c.razon || '').toLowerCase();
@@ -9861,30 +9899,41 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
 
         if (emptyState) emptyState.classList.add('hidden');
 
-        // Mapeo de estilos de badges de régimen
-        const regimenBadgeClass = {
-          'NRUS': 'bg-amber-100 text-amber-800 border-amber-300',
-          'RER': 'bg-emerald-100 text-emerald-800 border-emerald-300',
-          'RMT': 'bg-blue-100 text-blue-800 border-blue-300',
-          'RG': 'bg-purple-100 text-purple-800 border-purple-300'
+        // Mapeo estricto de abreviaturas y estilos de badges de régimen (paleta corporativa BILUZ)
+        const normalizarRegimen = (reg) => {
+          const r = (reg || '').toLowerCase();
+          if (r.includes('general') || r === 'rg') return 'RG';
+          if (r.includes('nrus') || r.includes('rus') || r === 'nr') return 'NR';
+          if (r.includes('rer') || r.includes('especial')) return 'RER';
+          if (r.includes('mype') || r.includes('rmt') || r === 'mt') return 'MT';
+          return 'RER';
         };
 
-        tbody.innerHTML = filtrados.map(c => {
-          const ultimoDigito = c.ruc ? c.ruc.slice(-1) : '-';
+        const regimenBadgeClass = {
+          'NR': 'bg-amber-50 text-amber-800 border-amber-200',
+          'RER': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          'MT': 'bg-cyan-50 text-cyan-800 border-cyan-200',
+          'RG': 'bg-slate-900 text-cyan-300 border-slate-700'
+        };
+
+        tbody.innerHTML = filtrados.map((c, idx) => {
+          const numeroFila = idx + 1;
           
-          // Generar enlace(s) a WhatsApp con formato directo wa.me
+          // Generar enlace(s) a WhatsApp validados
           let whatsappHtml = '';
           if (c.telefono) {
             const numeros = c.telefono.split(/[\/,;]+/).map(s => s.trim()).filter(Boolean);
             whatsappHtml = numeros.map(num => {
-              const numLimpio = num.replace(/\D/g, '');
-              const numConPais = numLimpio.startsWith('51') ? numLimpio : ('51' + numLimpio);
+              const res = validarNumeroWhatsApp(num);
+              if (!res.valid) {
+                return `<span class="inline-flex items-center space-x-1 text-[11px] font-semibold text-rose-500" title="Formato inválido para WhatsApp"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i><span>${num} (Inválido)</span></span>`;
+              }
               return `
-                <a href="https://wa.me/${numConPais}" target="_blank" rel="noopener noreferrer" 
+                <a href="https://wa.me/${res.waNumber}" target="_blank" rel="noopener noreferrer" 
                    class="inline-flex items-center space-x-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition"
-                   title="Abrir chat en WhatsApp">
+                   title="Abrir chat en WhatsApp (${res.display})">
                   <i class="fa-brands fa-whatsapp text-emerald-500"></i>
-                  <span>${num}</span>
+                  <span>${res.display}</span>
                 </a>
               `;
             }).join('<span class="text-slate-300 mx-1">/</span>');
@@ -9892,30 +9941,30 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
             whatsappHtml = '<span class="text-slate-400 text-[11px]">Sin WhatsApp</span>';
           }
 
-          // Badges de servicios activos
+          // Badges de servicios activos (sin AFP Net)
           const s = c.servicios || {};
           const servBadges = [];
-          if (s.sire) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">SIRE</span>');
-          if (s.plame) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">PLAME</span>');
-          if (s.pdt621) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">PDT 621</span>');
-          if (s.afp) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">AFP Net</span>');
+          if (s.sire) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">SIRE</span>');
+          if (s.plame) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">PLAME</span>');
+          if (s.pdt621) servBadges.push('<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-900 text-cyan-300 border border-slate-700">PDT 621</span>');
 
           const servHtml = servBadges.length > 0 ? servBadges.join(' ') : '<span class="text-slate-400 text-[11px]">-</span>';
-          const regClass = regimenBadgeClass[c.regimen] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const regAbrev = normalizarRegimen(c.regimen);
+          const regClass = regimenBadgeClass[regAbrev] || 'bg-slate-100 text-slate-700 border-slate-200';
           const detraccionTxt = c.detraccionNum || (s.detraccion ? 'Sí' : '-');
 
           return `
             <tr class="hover:bg-slate-50/70 transition border-b border-slate-100 group">
-              <!-- # Dig -->
+              <!-- # Correlativo -->
               <td class="py-3 px-4 text-center">
-                <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-teal-500/15 text-teal-700 font-extrabold text-sm border border-teal-500/30">
-                  ${ultimoDigito}
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200">
+                  ${numeroFila}
                 </span>
               </td>
               <!-- Cliente / RUC & WhatsApp -->
               <td class="py-3 px-4">
                 <div class="flex items-start space-x-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                  <div class="w-8 h-8 rounded-xl bg-slate-900 text-cyan-400 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 border border-cyan-500/20">
                     <i class="fa-solid fa-building"></i>
                   </div>
                   <div class="space-y-0.5">
@@ -9925,10 +9974,10 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
                   </div>
                 </div>
               </td>
-              <!-- Régimen -->
-              <td class="py-3 px-4">
-                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black border ${regClass}">
-                  ${c.regimen || 'RER'}
+              <!-- Régimen (abreviado estrictamente) -->
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="inline-block px-2.5 py-1 rounded-xl text-[11px] font-black border whitespace-nowrap ${regClass}">
+                  ${regAbrev}
                 </span>
               </td>
               <!-- Servicios Activos -->
@@ -10045,7 +10094,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       window.copiarCredencialIndividual = copiarCredencialIndividual;
 
       // Botón "Copiar Todo" de Credenciales SOL
-      function copiarTodasCredencialesSOL() {
+      function copiarTodasCredencialesSOL(silencioso = false) {
         if (!_clienteSolActivo) return;
         const ruc = _clienteSolActivo.ruc || '';
         const usuario = _clienteSolActivo.usuario || '';
@@ -10056,15 +10105,35 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(textoTabulado).then(() => {
-            mostrarToast("¡Credenciales copiadas! Al presionar Ctrl+V en el campo RUC se distribuirán automáticamente en los 3 campos.", "success");
+            if (!silencioso) {
+              mostrarToast("¡Credenciales copiadas! Al presionar Ctrl+V en el campo RUC se distribuirán automáticamente en los 3 campos.", "success");
+            }
           }).catch(() => {
-            fallbackCopiarTexto(textoTabulado, "Credenciales copiadas");
+            fallbackCopiarTexto(textoTabulado, silencioso ? null : "Credenciales copiadas");
           });
         } else {
-          fallbackCopiarTexto(textoTabulado, "Credenciales copiadas");
+          fallbackCopiarTexto(textoTabulado, silencioso ? null : "Credenciales copiadas");
         }
       }
       window.copiarTodasCredencialesSOL = copiarTodasCredencialesSOL;
+
+      function abrirPortalSunatConCopia(event, url) {
+        if (event) event.preventDefault();
+        if (_clienteSolActivo) {
+          const ruc = _clienteSolActivo.ruc || '';
+          const usuario = _clienteSolActivo.usuario || '';
+          const clave = _clienteSolActivo.clave || '';
+          const textoFormateado = `${ruc}\t${usuario}\t${clave}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textoFormateado).catch(() => fallbackCopiarTexto(textoFormateado, null));
+          } else {
+            fallbackCopiarTexto(textoFormateado, null);
+          }
+          mostrarToast("Credenciales copiadas automáticamente. Pégalas en SUNAT (Ctrl+V)", "success");
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      window.abrirPortalSunatConCopia = abrirPortalSunatConCopia;
 
       function fallbackCopiarTexto(txt, mensajeExito) {
         const ta = document.createElement('textarea');
@@ -10126,9 +10195,11 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         const chkSire = document.getElementById('ext-serv-sire');
         const chkPlame = document.getElementById('ext-serv-plame');
         const chkPdt621 = document.getElementById('ext-serv-pdt621');
-        const chkAfp = document.getElementById('ext-serv-afp');
         const chkDetraccion = document.getElementById('ext-serv-detraccion');
         const inputDetraccionNum = document.getElementById('ext-cli-detraccion-num');
+        const errTelEl = document.getElementById('ext-cli-telefono-error');
+        if (errTelEl) { errTelEl.classList.add('hidden'); errTelEl.innerText = ''; }
+        if (inputTelefono) inputTelefono.classList.remove('border-rose-400', 'focus:ring-rose-400');
 
         if (id) {
           const cli = (state.clientesExternos || []).find(c => c.id === id);
@@ -10150,7 +10221,6 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
             if (chkSire) chkSire.checked = !!s.sire;
             if (chkPlame) chkPlame.checked = !!s.plame;
             if (chkPdt621) chkPdt621.checked = !!s.pdt621;
-            if (chkAfp) chkAfp.checked = !!s.afp;
             if (chkDetraccion) chkDetraccion.checked = !!s.detraccion || !!cli.detraccionNum;
             if (inputDetraccionNum) inputDetraccionNum.value = cli.detraccionNum || '';
             toggleDetraccionInput(!!s.detraccion || !!cli.detraccionNum);
@@ -10171,7 +10241,6 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           if (chkSire) chkSire.checked = true;
           if (chkPlame) chkPlame.checked = false;
           if (chkPdt621) chkPdt621.checked = true;
-          if (chkAfp) chkAfp.checked = false;
           if (chkDetraccion) chkDetraccion.checked = false;
           if (inputDetraccionNum) inputDetraccionNum.value = '';
           toggleDetraccionInput(false);
@@ -10204,6 +10273,69 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       }
       window.toggleClaveSolInput = toggleClaveSolInput;
 
+      function validarNumeroWhatsApp(raw) {
+        const limpio = (raw || '').trim();
+        if (!limpio) return { valid: false, waNumber: '', display: '' };
+        const tienePlus = limpio.startsWith('+');
+        const digitos = limpio.replace(/\D/g, '');
+
+        // Perú local (9 dígitos iniciando en 9) -> auto +51
+        if (!tienePlus && /^9\d{8}$/.test(digitos)) {
+          return { valid: true, waNumber: '51' + digitos, display: '+51 ' + digitos };
+        }
+        // Perú con código 51 -> 519xxxxxxxx (11 dígitos)
+        if (/^519\d{8}$/.test(digitos)) {
+          return { valid: true, waNumber: digitos, display: '+' + digitos.slice(0, 2) + ' ' + digitos.slice(2) };
+        }
+        // Otros códigos internacionales soportados (+52 MX, +54 AR, +56 CL, +57 CO, +58 VE, +1 US)
+        const reglas = [
+          { code: '52', min: 12, max: 13 },
+          { code: '54', min: 12, max: 13 },
+          { code: '56', min: 11, max: 11 },
+          { code: '57', min: 12, max: 12 },
+          { code: '58', min: 12, max: 12 },
+          { code: '1', min: 11, max: 11 }
+        ];
+        for (const r of reglas) {
+          if (digitos.startsWith(r.code) && digitos.length >= r.min && digitos.length <= r.max) {
+            return { valid: true, waNumber: digitos, display: '+' + r.code + ' ' + digitos.slice(r.code.length) };
+          }
+        }
+        return { valid: false, waNumber: '', display: limpio };
+      }
+      window.validarNumeroWhatsApp = validarNumeroWhatsApp;
+
+      function validarInputTelefonoExterno(input) {
+        if (!input) return true;
+        // Permitir solo dígitos, +, espacios, /, coma y guion
+        input.value = input.value.replace(/[^0-9+\s\/,-]/g, '');
+        const errEl = document.getElementById('ext-cli-telefono-error');
+        const val = input.value.trim();
+
+        if (!val) {
+          if (errEl) { errEl.classList.add('hidden'); errEl.innerText = ''; }
+          input.classList.remove('border-rose-400', 'focus:ring-rose-400');
+          return true;
+        }
+
+        const partes = val.split(/[\/,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+        const invalidos = partes.filter(p => !validarNumeroWhatsApp(p).valid);
+
+        if (invalidos.length > 0) {
+          if (errEl) {
+            errEl.innerText = `Formato inválido: "${invalidos[0]}". Usa 9 dígitos (ej. 974595154 -> +51) o código de país válido.`;
+            errEl.classList.remove('hidden');
+          }
+          input.classList.add('border-rose-400', 'focus:ring-rose-400');
+          return false;
+        }
+
+        if (errEl) { errEl.classList.add('hidden'); errEl.innerText = ''; }
+        input.classList.remove('border-rose-400', 'focus:ring-rose-400');
+        return true;
+      }
+      window.validarInputTelefonoExterno = validarInputTelefonoExterno;
+
       function agregarPrefijoTelefono(prefijo) {
         const input = document.getElementById('ext-cli-telefono');
         if (!input) return;
@@ -10213,6 +10345,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         } else {
           input.value = `${val} / ${prefijo} `;
         }
+        validarInputTelefonoExterno(input);
         input.focus();
       }
       window.agregarPrefijoTelefono = agregarPrefijoTelefono;
@@ -10223,7 +10356,8 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         const usuario = document.getElementById('ext-cli-usuario')?.value.trim() || '';
         const clave = document.getElementById('ext-cli-clave')?.value.trim() || '';
         const regimen = document.getElementById('ext-cli-regimen')?.value || 'RER';
-        const telefono = document.getElementById('ext-cli-telefono')?.value.trim() || '';
+        const inputTel = document.getElementById('ext-cli-telefono');
+        let telefono = inputTel?.value.trim() || '';
         const encargado = document.getElementById('ext-cli-encargado')?.value.trim() || 'ALEX';
         const anual = document.getElementById('ext-cli-anual')?.value.trim() || '2026';
         const detalles = document.getElementById('ext-cli-detalles')?.value.trim() || '';
@@ -10231,7 +10365,6 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         const sire = document.getElementById('ext-serv-sire')?.checked || false;
         const plame = document.getElementById('ext-serv-plame')?.checked || false;
         const pdt621 = document.getElementById('ext-serv-pdt621')?.checked || false;
-        const afp = document.getElementById('ext-serv-afp')?.checked || false;
         const tieneDetraccion = document.getElementById('ext-serv-detraccion')?.checked || false;
         const detraccionNum = document.getElementById('ext-cli-detraccion-num')?.value.trim() || '';
 
@@ -10252,6 +10385,18 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           return;
         }
 
+        if (telefono) {
+          if (!validarInputTelefonoExterno(inputTel)) {
+            mostrarToast("El número de WhatsApp no tiene un formato válido.", "warning");
+            inputTel?.focus();
+            return;
+          }
+          // Normalizar automáticamente agregando +51 si era móvil peruano de 9 dígitos
+          telefono = telefono.split(/[\/,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 3)
+            .map(n => validarNumeroWhatsApp(n).display)
+            .join(' / ');
+        }
+
         if (_editandoClienteExtId) {
           const idx = (state.clientesExternos || []).findIndex(c => c.id === _editandoClienteExtId);
           if (idx !== -1) {
@@ -10266,7 +10411,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
               encargado,
               anual,
               detalles,
-              servicios: { sire, plame, pdt621, afp, detraccion: tieneDetraccion },
+              servicios: { sire, plame, pdt621, detraccion: tieneDetraccion },
               detraccionNum: tieneDetraccion ? detraccionNum : ''
             };
             mostrarToast(`Cliente externo "${razon}" actualizado con éxito.`, "success");
@@ -10284,7 +10429,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
             encargado,
             anual,
             detalles,
-            servicios: { sire, plame, pdt621, afp, detraccion: tieneDetraccion },
+            servicios: { sire, plame, pdt621, detraccion: tieneDetraccion },
             detraccionNum: tieneDetraccion ? detraccionNum : '',
             estadoDeclaracion: 'declarado'
           };
@@ -10334,7 +10479,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           return;
         }
 
-        const encabezados = ["ID", "RUC", "Razón Social", "Usuario SOL", "Clave SOL", "Régimen", "Teléfono WhatsApp", "Encargado", "SIRE", "PLAME", "PDT 621", "AFP Net", "Detracción"];
+        const encabezados = ["ID", "RUC", "Razón Social", "Usuario SOL", "Clave SOL", "Régimen", "Teléfono WhatsApp", "Encargado", "SIRE", "PLAME", "PDT 621", "Detracción"];
         const filas = list.map(c => [
           `"${c.id}"`,
           `"${c.ruc}"`,
@@ -10347,7 +10492,6 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           c.servicios?.sire ? "SI" : "NO",
           c.servicios?.plame ? "SI" : "NO",
           c.servicios?.pdt621 ? "SI" : "NO",
-          c.servicios?.afp ? "SI" : "NO",
           `"${c.detraccionNum || (c.servicios?.detraccion ? 'SI' : 'NO')}"`
         ]);
 
@@ -10361,28 +10505,224 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       }
       window.exportarClientesExternosExcel = exportarClientesExternosExcel;
 
-      function consultarRucExternoSimulado() {
+      async function consultarRucExterno() {
         const inputRuc = document.getElementById('ext-cli-ruc');
         const ruc = inputRuc?.value.trim().replace(/\D/g, '') || '';
-        if (ruc.length !== 11) {
-          mostrarToast("Ingresa un RUC válido de 11 dígitos para consultar.", "warning");
+        if (ruc.length !== 11 || !/^(10|15|17|20)\d{9}$/.test(ruc)) {
+          mostrarToast("Ingresa un RUC peruano válido de 11 dígitos.", "warning");
+          inputRuc?.focus();
           return;
         }
+
+        const iconEl = document.getElementById('icon-consultar-ruc-externo');
         const inputRazon = document.getElementById('ext-cli-razon');
-        const inputUsuario = document.getElementById('ext-cli-usuario');
-        if (inputUsuario && !inputUsuario.value) {
-          inputUsuario.value = ruc.slice(2, 10);
+        const inputDetalles = document.getElementById('ext-cli-detalles');
+
+        if (iconEl) iconEl.className = 'fa-solid fa-spinner fa-spin text-xs';
+
+        const targetUrl = `https://api.apis.net.pe/v2/sunat/ruc?numero=${ruc}`;
+        const endpoints = [
+          targetUrl,
+          `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+        ];
+
+        let data = null;
+        for (const url of endpoints) {
+          try {
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            if (json && (json.razonSocial || json.nombre)) {
+              data = json;
+              break;
+            }
+          } catch (_) {
+            // Intentar siguiente fallback
+          }
         }
-        if (inputRazon && !inputRazon.value) {
-          inputRazon.value = `EMPRESA RUC ${ruc} S.A.C.`;
+
+        if (iconEl) iconEl.className = 'fa-solid fa-magnifying-glass text-xs';
+
+        if (data) {
+          const razon = (data.razonSocial || data.nombre || '').trim();
+          if (inputRazon && razon) inputRazon.value = razon;
+          if (inputDetalles && !inputDetalles.value.trim()) {
+            const infoExtra = [
+              data.estado ? `Estado: ${data.estado}` : '',
+              data.condicion ? `Condición: ${data.condicion}` : '',
+              data.direccion ? `Dir: ${data.direccion}` : ''
+            ].filter(Boolean).join(' • ');
+            if (infoExtra) inputDetalles.value = infoExtra;
+          }
+          mostrarToast(`RUC ${ruc} encontrado: ${razon}`, "success");
+        } else {
+          mostrarToast(`No se pudo obtener respuesta automática para el RUC ${ruc}. Ingresa la Razón Social manualmente.`, "warning");
         }
-        mostrarToast(`Datos de consulta tributaria simulados para RUC ${ruc}.`, "info");
       }
-      window.consultarRucExternoSimulado = consultarRucExternoSimulado;
+      window.consultarRucExterno = consultarRucExterno;
+      window.consultarRucExternoSimulado = consultarRucExterno;
 
       // =============================================================
       // MÓDULO 6: CONFIGURACIÓN Y PLANTILLAS DE COMPROBANTES
       // =============================================================
+      function obtenerTicketConfigFormulario() {
+        const getVal = (id, def) => {
+          const el = document.getElementById(id);
+          if (!el) return def;
+          const v = el.value.trim();
+          return v !== '' ? v : def;
+        };
+        return {
+          empresaNombre: getVal('cfg-empresa-nombre', 'BILUZ'),
+          empresaRuc: getVal('cfg-empresa-ruc', '20611276428'),
+          empresaSubtitulo: getVal('cfg-empresa-subtitulo', 'Estudio Contable y Soluciones Digitales'),
+          empresaDireccion: getVal('cfg-empresa-direccion', 'Ventanilla Principal de Atención'),
+          empresaTelefono: getVal('cfg-empresa-telefono', '974595154'),
+          ticketTitulo: getVal('cfg-ticket-titulo', 'TICKET DE ATENCIÓN Y COBRO'),
+          mensajeAgradecimiento: getVal('cfg-mensaje-agradecimiento', '¡Gracias por su preferencia!'),
+          piePagina: getVal('cfg-ticket-pie', 'BILUZ'),
+          mostrarLogo: document.getElementById('cfg-check-logo')?.checked ?? true,
+          mostrarCajero: document.getElementById('cfg-check-cajero')?.checked ?? true,
+          mostrarMetodo: document.getElementById('cfg-check-metodo')?.checked ?? true,
+          mostrarRuc: document.getElementById('cfg-check-ruc')?.checked ?? true
+        };
+      }
+
+      function obtenerDatosTicketVistaPrevia() {
+        const now = new Date();
+        const fechaHoy = getFechaISO(0);
+        const horaHoy = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        const idTxt = document.getElementById('preview-ticket-id')?.innerText.trim() || 'OP-0001';
+        const cliente = document.getElementById('cfg-preview-cliente')?.value.trim() || 'Público General';
+        const doc = document.getElementById('cfg-preview-doc')?.value.trim() || 'Sin Documento';
+        const servicio = document.getElementById('cfg-preview-servicio')?.value.trim() || 'Atención Contable';
+        const metodo = document.getElementById('cfg-preview-metodo')?.value.trim() || 'Efectivo';
+        const monto = parseFloat(document.getElementById('cfg-preview-monto')?.value) || 50.00;
+        const op = state.operadorActivo || { nombre: 'Alexander Vivar', turno: 'Turno Mañana' };
+
+        // Mantener state.ticketConfig sincronizado con la vista previa al imprimir/exportar
+        state.ticketConfig = obtenerTicketConfigFormulario();
+
+        return {
+          id: idTxt,
+          fecha: fechaHoy,
+          hora: horaHoy,
+          cliente,
+          doc,
+          servicio,
+          metodo,
+          monto,
+          cajero: `${op.nombre} (${op.turno || 'Turno Principal'})`,
+          glosa: ''
+        };
+      }
+      window.obtenerDatosTicketVistaPrevia = obtenerDatosTicketVistaPrevia;
+
+      function poblarSelectorTicketConfig(filtro = '') {
+        const sel = document.getElementById('cfg-selector-cliente-ticket');
+        if (!sel) return;
+        const term = (filtro || '').trim().toLowerCase();
+        const prevVal = sel.value;
+
+        const opciones = ['<option value="">Público General (Muestra)</option>'];
+
+        // Movimientos recientes
+        (state.movimientos || []).slice(0, 30).forEach((m, idx) => {
+          const texto = `${m.id} — ${m.cliente} (${m.servicio})`;
+          if (!term || texto.toLowerCase().includes(term)) {
+            opciones.push(`<option value="MOV:${idx}">${texto}</option>`);
+          }
+        });
+
+        // Clientes del directorio
+        const vistos = new Set();
+        for (const k in (state.clientesDemo || {})) {
+          const c = state.clientesDemo[k];
+          if (!c || !c.nombre) continue;
+          const uid = (c.doc || c.nombre).toLowerCase();
+          if (vistos.has(uid)) continue;
+          vistos.add(uid);
+          const texto = `${c.nombre}${c.doc && c.doc !== 'Sin Documento' ? ' (' + c.doc + ')' : ''}`;
+          if (!term || texto.toLowerCase().includes(term)) {
+            opciones.push(`<option value="CLI:${k}">Cliente: ${texto}</option>`);
+          }
+        }
+
+        sel.innerHTML = opciones.join('');
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
+      }
+      window.poblarSelectorTicketConfig = poblarSelectorTicketConfig;
+
+      function seleccionarClienteTicketConfig(val) {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+        const elId = document.getElementById('preview-ticket-id');
+        const elFecha = document.getElementById('preview-ticket-fecha');
+
+        if (!val) {
+          if (elId) elId.innerText = 'OP-0001';
+          if (elFecha) elFecha.innerText = formatearFechaHoraVisual(getFechaISO(0), new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
+          setVal('cfg-preview-cliente', 'Público General');
+          setVal('cfg-preview-doc', 'Sin Documento');
+          setVal('cfg-preview-servicio', 'Atención Contable');
+          setVal('cfg-preview-metodo', 'Efectivo');
+          setVal('cfg-preview-monto', '50.00');
+          actualizarLiveTicketPreview();
+          return;
+        }
+
+        if (val.startsWith('MOV:')) {
+          const idx = parseInt(val.slice(4), 10);
+          const m = (state.movimientos || [])[idx];
+          if (m) {
+            if (elId) elId.innerText = m.id || 'OP-0001';
+            if (elFecha) elFecha.innerText = formatearFechaHoraVisual(m.fecha || getFechaISO(0), m.hora || '12:00');
+            setVal('cfg-preview-cliente', m.cliente || 'Público General');
+            setVal('cfg-preview-doc', m.doc || 'Sin Documento');
+            setVal('cfg-preview-servicio', m.servicio || 'Atención Contable');
+            setVal('cfg-preview-metodo', m.metodo || 'Efectivo');
+            setVal('cfg-preview-monto', (parseFloat(m.monto) || 0).toFixed(2));
+          }
+        } else if (val.startsWith('CLI:')) {
+          const k = val.slice(4);
+          const c = state.clientesDemo?.[k];
+          if (c) {
+            const movCliente = (state.movimientos || []).find(m => (m.doc && m.doc === c.doc) || (m.cliente && m.cliente.toLowerCase() === c.nombre.toLowerCase()));
+            if (elId) elId.innerText = movCliente?.id || 'TICKET-CLI';
+            if (elFecha) elFecha.innerText = formatearFechaHoraVisual(movCliente?.fecha || getFechaISO(0), movCliente?.hora || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
+            setVal('cfg-preview-cliente', c.nombre || 'Público General');
+            setVal('cfg-preview-doc', c.doc || 'Sin Documento');
+            setVal('cfg-preview-servicio', movCliente?.servicio || 'Atención Contable');
+            setVal('cfg-preview-metodo', movCliente?.metodo || 'Efectivo');
+            setVal('cfg-preview-monto', (parseFloat(movCliente?.monto) || 50).toFixed(2));
+          }
+        }
+        actualizarLiveTicketPreview();
+      }
+      window.seleccionarClienteTicketConfig = seleccionarClienteTicketConfig;
+
+      function editarTicketDesdeDirectorio(key, doc, nombre) {
+        switchView('configuracion');
+        poblarSelectorTicketConfig('');
+        const sel = document.getElementById('cfg-selector-cliente-ticket');
+        const targetVal = `CLI:${key}`;
+        if (sel && Array.from(sel.options).some(o => o.value === targetVal)) {
+          sel.value = targetVal;
+          seleccionarClienteTicketConfig(targetVal);
+        } else {
+          const elId = document.getElementById('preview-ticket-id');
+          if (elId) elId.innerText = 'TICKET-CLI';
+          const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+          setVal('cfg-preview-cliente', nombre || 'Público General');
+          setVal('cfg-preview-doc', doc || 'Sin Documento');
+          actualizarLiveTicketPreview();
+        }
+        mostrarToast(`Ticket de "${nombre}" cargado para edición en vivo.`, 'info');
+      }
+      window.editarTicketDesdeDirectorio = editarTicketDesdeDirectorio;
+
       function cargarTicketConfigEnUI() {
         const cfg = state.ticketConfig || obtenerTicketConfig();
         
@@ -10391,85 +10731,102 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           if (el) el.value = val ?? '';
         };
 
-        setVal('cfg-ticket-nombre', cfg.empresaNombre);
-        setVal('cfg-ticket-ruc', cfg.empresaRuc);
-        setVal('cfg-ticket-subtitulo', cfg.empresaSubtitulo);
-        setVal('cfg-ticket-direccion', cfg.empresaDireccion);
-        setVal('cfg-ticket-telefono', cfg.empresaTelefono);
+        setVal('cfg-empresa-nombre', cfg.empresaNombre);
+        setVal('cfg-empresa-ruc', cfg.empresaRuc);
+        setVal('cfg-empresa-subtitulo', cfg.empresaSubtitulo);
+        setVal('cfg-empresa-direccion', cfg.empresaDireccion);
+        setVal('cfg-empresa-telefono', cfg.empresaTelefono);
         setVal('cfg-ticket-titulo', cfg.ticketTitulo);
-        setVal('cfg-ticket-mensaje', cfg.mensajeAgradecimiento);
+        setVal('cfg-mensaje-agradecimiento', cfg.mensajeAgradecimiento);
         setVal('cfg-ticket-pie', cfg.piePagina);
 
-        const chkLogo = document.getElementById('cfg-ticket-chk-logo');
-        const chkCajero = document.getElementById('cfg-ticket-chk-cajero');
-        const chkMetodo = document.getElementById('cfg-ticket-chk-metodo');
-        const chkRuc = document.getElementById('cfg-ticket-chk-ruc');
+        const chkLogo = document.getElementById('cfg-check-logo');
+        const chkCajero = document.getElementById('cfg-check-cajero');
+        const chkMetodo = document.getElementById('cfg-check-metodo');
+        const chkRuc = document.getElementById('cfg-check-ruc');
 
         if (chkLogo) chkLogo.checked = !!cfg.mostrarLogo;
         if (chkCajero) chkCajero.checked = !!cfg.mostrarCajero;
         if (chkMetodo) chkMetodo.checked = !!cfg.mostrarMetodo;
         if (chkRuc) chkRuc.checked = !!cfg.mostrarRuc;
 
+        poblarSelectorTicketConfig(document.getElementById('cfg-buscar-cliente-ticket')?.value || '');
         actualizarLiveTicketPreview();
       }
       window.cargarTicketConfigEnUI = cargarTicketConfigEnUI;
 
       function actualizarLiveTicketPreview() {
-        const getVal = (id, def) => document.getElementById(id)?.value.trim() || def;
+        const getRaw = (id, def) => {
+          const el = document.getElementById(id);
+          return el ? el.value : def;
+        };
 
-        const nombre = getVal('cfg-ticket-nombre', 'BILUZ');
-        const ruc = getVal('cfg-ticket-ruc', '20611276428');
-        const subtitulo = getVal('cfg-ticket-subtitulo', 'Estudio Contable y Soluciones Digitales');
-        const direccion = getVal('cfg-ticket-direccion', 'Ventanilla Principal de Atención');
-        const telefono = getVal('cfg-ticket-telefono', '974 595 154');
-        const titulo = getVal('cfg-ticket-titulo', 'TICKET DE ATENCIÓN Y COBRO');
-        const mensaje = getVal('cfg-ticket-mensaje', '¡Gracias por su preferencia!');
-        const pie = getVal('cfg-ticket-pie', 'BILUZ');
+        const nombre = getRaw('cfg-empresa-nombre', 'BILUZ');
+        const ruc = getRaw('cfg-empresa-ruc', '20611276428');
+        const subtitulo = getRaw('cfg-empresa-subtitulo', 'Estudio Contable y Soluciones Digitales');
+        const direccion = getRaw('cfg-empresa-direccion', 'Ventanilla Principal de Atención');
+        const telefono = getRaw('cfg-empresa-telefono', '974595154');
+        const titulo = getRaw('cfg-ticket-titulo', 'TICKET DE ATENCIÓN Y COBRO');
+        const mensaje = getRaw('cfg-mensaje-agradecimiento', '¡Gracias por su preferencia!');
+        const pie = getRaw('cfg-ticket-pie', 'BILUZ');
 
-        const elEmpresa = document.getElementById('prev-ticket-empresa');
-        const elRuc = document.getElementById('prev-ticket-ruc');
-        const elSubtitulo = document.getElementById('prev-ticket-subtitulo');
-        const elDireccion = document.getElementById('prev-ticket-direccion');
-        const elTelefono = document.getElementById('prev-ticket-telefono');
-        const elTitulo = document.getElementById('prev-ticket-titulo');
-        const elMensaje = document.getElementById('prev-ticket-mensaje');
-        const elPie = document.getElementById('prev-ticket-pie');
-        const logoWrap = document.getElementById('prev-ticket-logo-wrapper');
+        const cliNombre = getRaw('cfg-preview-cliente', 'Público General');
+        const cliDoc = getRaw('cfg-preview-doc', 'Sin Documento');
+        const cliServ = getRaw('cfg-preview-servicio', 'Atención Contable');
+        const cliMetodo = getRaw('cfg-preview-metodo', 'Efectivo');
+        const cliMonto = parseFloat(getRaw('cfg-preview-monto', '50.00')) || 0;
 
-        if (elEmpresa) elEmpresa.innerText = nombre;
-        if (elRuc) elRuc.innerText = `RUC ${ruc}`;
+        const elEmpresa = document.getElementById('preview-empresa-nombre');
+        const elRuc = document.getElementById('preview-empresa-ruc');
+        const elSubtitulo = document.getElementById('preview-empresa-subtitulo');
+        const elDireccion = document.getElementById('preview-empresa-direccion');
+        const elTelefono = document.getElementById('preview-empresa-telefono');
+        const elTitulo = document.getElementById('preview-ticket-titulo');
+        const elMensaje = document.getElementById('preview-mensaje-agradecimiento');
+        const elPie = document.getElementById('preview-ticket-pie');
+        const logoWrap = document.getElementById('preview-logo-box');
+        const rowCajero = document.getElementById('preview-row-cajero');
+        const rowMetodo = document.getElementById('preview-row-metodo');
+
+        const elCli = document.getElementById('preview-ticket-cliente');
+        const elDoc = document.getElementById('preview-ticket-doc');
+        const elServ = document.getElementById('preview-ticket-servicio');
+        const elMet = document.getElementById('preview-ticket-metodo');
+        const elTot = document.getElementById('preview-ticket-total');
+        const elCaj = document.getElementById('preview-ticket-cajero');
+
+        if (elEmpresa) elEmpresa.innerText = nombre || ' ';
+        if (elRuc) elRuc.innerText = ruc ? `RUC: ${ruc}` : '';
         if (elSubtitulo) elSubtitulo.innerText = subtitulo;
         if (elDireccion) elDireccion.innerText = direccion;
-        if (elTelefono) elTelefono.innerText = `Tel: ${telefono}`;
+        if (elTelefono) elTelefono.innerText = telefono ? `Tel: ${telefono}` : '';
         if (elTitulo) elTitulo.innerText = titulo;
         if (elMensaje) elMensaje.innerText = mensaje;
         if (elPie) elPie.innerText = pie;
 
-        const chkLogo = document.getElementById('cfg-ticket-chk-logo');
-        if (logoWrap && chkLogo) {
-          if (chkLogo.checked) logoWrap.classList.remove('hidden');
-          else logoWrap.classList.add('hidden');
+        if (elCli) elCli.innerText = cliNombre || 'Público General';
+        if (elDoc) elDoc.innerText = cliDoc || 'Sin Documento';
+        if (elServ) elServ.innerText = cliServ || 'Atención Contable';
+        if (elMet) elMet.innerText = cliMetodo || 'Efectivo';
+        if (elTot) elTot.innerText = `S/ ${cliMonto.toFixed(2)}`;
+        if (elCaj && state.operadorActivo) {
+          elCaj.innerText = `${state.operadorActivo.nombre} (${state.operadorActivo.turno || 'Turno Principal'})`;
         }
+
+        const chkLogo = document.getElementById('cfg-check-logo');
+        const chkRuc = document.getElementById('cfg-check-ruc');
+        const chkCajero = document.getElementById('cfg-check-cajero');
+        const chkMetodo = document.getElementById('cfg-check-metodo');
+
+        if (logoWrap && chkLogo) logoWrap.classList.toggle('hidden', !chkLogo.checked);
+        if (elRuc && chkRuc) elRuc.classList.toggle('hidden', !chkRuc.checked);
+        if (rowCajero && chkCajero) rowCajero.classList.toggle('hidden', !chkCajero.checked);
+        if (rowMetodo && chkMetodo) rowMetodo.classList.toggle('hidden', !chkMetodo.checked);
       }
       window.actualizarLiveTicketPreview = actualizarLiveTicketPreview;
 
       function guardarTicketConfig() {
-        const getVal = (id, def) => document.getElementById(id)?.value.trim() || def;
-
-        state.ticketConfig = {
-          empresaNombre: getVal('cfg-ticket-nombre', 'BILUZ'),
-          empresaRuc: getVal('cfg-ticket-ruc', '20611276428'),
-          empresaSubtitulo: getVal('cfg-ticket-subtitulo', 'Estudio Contable y Soluciones Digitales'),
-          empresaDireccion: getVal('cfg-ticket-direccion', 'Ventanilla Principal de Atención'),
-          empresaTelefono: getVal('cfg-ticket-telefono', '974 595 154'),
-          ticketTitulo: getVal('cfg-ticket-titulo', 'TICKET DE ATENCIÓN Y COBRO'),
-          mensajeAgradecimiento: getVal('cfg-ticket-mensaje', '¡Gracias por su preferencia!'),
-          piePagina: getVal('cfg-ticket-pie', 'BILUZ'),
-          mostrarLogo: document.getElementById('cfg-ticket-chk-logo')?.checked ?? true,
-          mostrarCajero: document.getElementById('cfg-ticket-chk-cajero')?.checked ?? true,
-          mostrarMetodo: document.getElementById('cfg-ticket-chk-metodo')?.checked ?? true,
-          mostrarRuc: document.getElementById('cfg-ticket-chk-ruc')?.checked ?? true
-        };
+        state.ticketConfig = obtenerTicketConfigFormulario();
 
         guardarTicketConfigEnStorage(state.ticketConfig);
         if (typeof syncGuardarTicketConfigSupabase === 'function') {
@@ -10494,7 +10851,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
       }
       window.restablecerTicketConfig = restablecerTicketConfig;
 
-      // Control del Menú Lateral Móvil (Off-canvas Drawer & Backdrop)
+      // Control del Menú Lateral Móvil (Off-canvas Drawer & Backdrop) y Colapso Desktop
       function toggleMobileSidebar(abrir) {
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
@@ -10508,6 +10865,21 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
         }
       }
       window.toggleMobileSidebar = toggleMobileSidebar;
+
+      function toggleDesktopSidebar(forzar = null) {
+        const sidebar = document.getElementById('sidebar');
+        const icon = document.getElementById('icon-desktop-sidebar-toggle');
+        if (!sidebar) return;
+        const colapsar = forzar !== null ? Boolean(forzar) : !sidebar.classList.contains('sidebar-collapsed');
+        sidebar.classList.toggle('sidebar-collapsed', colapsar);
+        if (icon) {
+          icon.className = colapsar ? 'fa-solid fa-angles-right text-sm' : 'fa-solid fa-bars text-sm';
+        }
+        try {
+          localStorage.setItem('sira_sidebar_collapsed', colapsar ? 'true' : 'false');
+        } catch (_) {}
+      }
+      window.toggleDesktopSidebar = toggleDesktopSidebar;
 
       document.getElementById('open-sidebar-btn')?.addEventListener('click', () => {
         toggleMobileSidebar(true);
@@ -10643,6 +11015,21 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           }
         });
 
+        // Restaurar estado colapsado del sidebar en desktop
+        try {
+          if (localStorage.getItem('sira_sidebar_collapsed') === 'true') {
+            toggleDesktopSidebar(true);
+          }
+        } catch (_) {}
+
+        // Seguridad de rutas: si el usuario navega a /login, siempre destruir sesión activa y mostrar login limpio
+        const vistaUrl = getViewFromCurrentUrl();
+        if (vistaUrl === 'login') {
+          destruirSesionActiva();
+          abrirModalSesion(true);
+          return;
+        }
+
         // Verificar si existe una sesión activa persistente y explícitamente iniciada en esta pestaña
         const sesionGuardada = localStorage.getItem('sira_caja_sesion_activa');
         const sesionPestana = sessionStorage.getItem('sira_sesion_iniciada') === 'true';
@@ -10655,8 +11042,7 @@ _¡Gracias por confiar en ${cfg.empresaNombre || 'BILUZ'}!_`;
           document.getElementById('app-layout')?.classList.remove('hidden');
 
           // Cargar vista solicitada directamente desde la URL (/recepcion, /cierre, /panel-control, /clientes, /clientes-externos, /configuracion)
-          const vistaInicial = getViewFromCurrentUrl();
-          switchView(vistaInicial === 'login' ? 'recepcion' : vistaInicial, false);
+          switchView(vistaUrl, false);
         } else {
           // Si no hay sesión previa en la pestaña, presentar siempre la página independiente de login
           abrirModalSesion(true);
